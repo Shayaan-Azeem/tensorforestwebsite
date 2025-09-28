@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
-import { EB_Garamond } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
 
-const garamond = EB_Garamond({ 
+const inter = Inter({ 
   subsets: ['latin'],
   display: 'swap',
 })
@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={garamond.className}>
+      <body className={inter.className}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
