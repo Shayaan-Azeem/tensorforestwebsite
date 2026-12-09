@@ -111,8 +111,8 @@ export function Hero() {
                 Open-source drones that measure what’s growing in a forest. Built by three of us in Oakville, Ontario.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                <a href="#drone" className="rounded-full bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">
-                  See the drone
+                <a href="/writing/drone" className="rounded-full bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">
+                  How the drone works
                 </a>
                 <a href="#survey" className="rounded-full border border-night-line px-5 py-2.5 text-[14px] text-night-ink transition-colors hover:border-night-mute">
                   Look at the data

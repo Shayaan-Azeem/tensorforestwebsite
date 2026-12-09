@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { DroneFigure, MapFigure, TerrainFigure } from '@/components/article/figures'
+import { MapFigure, TerrainFigure } from '@/components/article/figures'
 import { FireSection } from './fire-section'
 
 function Block({ id, title, children, href, link, figure }: { id: string; title: string; children: ReactNode; href: string; link: string; figure: ReactNode }) {
@@ -22,9 +22,6 @@ export function Work() {
     <section className="bg-paper">
       <div className="gutter pb-16">
         <div className="shell">
-          <Block id="drone" title="The drone" href="/writing/drone" link="How it works" figure={<DroneFigure minimal />}>
-            A carbon quad with a full-spectrum GoPro, a laser pointed straight down, and a Raspberry Pi logging it all. Prototype three. Two crashed so this one could fly.
-          </Block>
           <Block id="survey" title="One forest, three layers" href="/writing/lidar-ndvi" link="What the data showed" figure={<TerrainFigure minimal />}>
             Five flights over an Oakville forest and the field next to it. Stacked: what the camera saw, how green it is, and how tall it stands. The forest came out 1.7× greener than the field.
           </Block>
