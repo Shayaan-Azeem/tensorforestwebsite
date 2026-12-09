@@ -2,20 +2,36 @@ import { Article, Figure, H2, H3, List, P, Pair } from '@/components/article/art
 import { FireSection } from '@/components/site/fire-section'
 import { BurnCurves, SpreadRule } from "@/components/article/charts"
 
-export const metadata = { title: 'From fuel map to fire model | TensorForest' }
+export const metadata = {
+  title: 'From fuel map to fire model | TensorForest',
+  description: 'Turning our Oakville survey footprints into a 184 by 179 fuel grid and running an illustrative wind driven cellular automaton on top of it.',
+  openGraph: {
+    title: 'From fuel map to fire model | TensorForest',
+    description: 'Turning our Oakville survey footprints into a 184 by 179 fuel grid and running an illustrative wind driven cellular automaton on top of it.',
+    images: ['/writing/fire.jpg'],
+  },
+}
 
 export default function Page() {
   return (
     <Article
+      chapter="Part 03 of 04"
       title="From fuel map to fire model"
       subtitle="An illustrative model on the December 2024 survey"
       team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
       lead={<img src="/writing/fire.jpg" alt="Illustrative fire front spreading across the surveyed field toward the forest" className="block aspect-[2/1] w-full bg-night object-cover" />}
       overview={
         <>
-          A vegetation map on its own is just a picture. We built this small fire-spread model for the site to show what a fuel map actually feeds into, how a basic cellular automaton works on top of our Oakville survey, and everything it leaves out. It’s illustrative and uncalibrated, not a forecast.
+          A vegetation map on its own is just a picture. We built this small fire spread model for the site to show what a fuel map actually feeds into, how a basic cellular automaton works on top of our Oakville survey, and everything it leaves out. It’s illustrative and uncalibrated, not a forecast.
         </>
       }
+      findings={[
+        ['184 × 179', 'Fuel grid cells (~1.5 m each)'],
+        ['2 classes', 'Dormant grass vs forest stand'],
+        ['0.58 vs 0.30', 'Base ignition probability per tick'],
+        ['4 vs 13', 'Burn duration in ticks'],
+      ]}
+      prev={{ href: '/writing/lidar-ndvi', title: 'What the LiDAR and NDVI showed' }}
       next={{ href: '/writing/soil-carbon', title: 'Predicting peatland carbon from space' }}
     >
       <P>

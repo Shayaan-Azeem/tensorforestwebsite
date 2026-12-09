@@ -3,11 +3,20 @@ import { CompareFigure, TracksFigure } from "@/components/article/figures"
 import { SiteModel } from "@/components/article/site-model"
 import { CleaningBars, FlightStrip, NdviVsRelief } from "@/components/article/charts"
 
-export const metadata = { title: 'What the LiDAR and NDVI showed | TensorForest' }
+export const metadata = {
+  title: 'What the LiDAR and NDVI showed | TensorForest',
+  description: 'Five December 2024 survey flights in Oakville: 489 kept aerial frames, 0.385 forest vs 0.231 field NDVI, canopy relief, and 3.7M point OpenDroneMap 3D models.',
+  openGraph: {
+    title: 'What the LiDAR and NDVI showed | TensorForest',
+    description: 'Five December 2024 survey flights in Oakville: 489 kept aerial frames, 0.385 forest vs 0.231 field NDVI, canopy relief, and 3.7M point OpenDroneMap 3D models.',
+    images: ['/writing/placed.jpg'],
+  },
+}
 
 export default function Page() {
   return (
     <Article
+      chapter="Part 02 of 04"
       title="What the LiDAR and NDVI showed"
       subtitle="Oakville survey, December 11, 2024"
       team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
@@ -17,6 +26,13 @@ export default function Page() {
           On December 11, 2024 we flew prototype 3 five times over an Oakville forest block and the open field next to it. We came back with 973 photos and 592 LiDAR rows. Half the work was throwing away garbage frames, and the other half was checking whether the signal left over was actually real.
         </>
       }
+      findings={[
+        ['489 / 973', 'Aerial frames kept after filtering'],
+        ['0.385 vs 0.231', 'Median forest vs field NDVI'],
+        ['r = 0.991', 'JPEG vs linear RAW NDVI'],
+        ['3.7M', '3D points rebuilt in OpenDroneMap'],
+      ]}
+      prev={{ href: '/writing/drone', title: 'How the drone works' }}
       next={{ href: '/writing/fire', title: 'From fuel map to fire model' }}
     >
       <P>

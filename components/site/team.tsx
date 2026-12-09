@@ -1,11 +1,11 @@
 import Image from 'next/image'
 
 const SUPPORTERS: [string, string][] = [
-  ['/logos/Entrepreneurs_First_Logo.png', 'Entrepreneurs First'],
-  ['/logos/RHF-ingenious-en-colour.png', 'RHF Ingenious'],
-  ['/logos/logo-with-wordmark.webp', 'Supporter'],
+  ['/logos/entrepreneurs-first.png', 'Entrepreneurs First'],
+  ['/logos/rhf-ingenious.png', 'Ingenious+ (Rideau Hall Foundation)'],
+  ['/logos/logo-with-wordmark.webp', 'World Robot Olympiad'],
   ['/logos/logo.svg', 'Supporter'],
-  ['/logos/Screen Shot 2021-06-21 at 2.28.27 PM.png', 'Partner'],
+  ['/logos/Screen Shot 2021-06-21 at 2.28.27 PM.png', 'Town of Oakville'],
 ]
 
 export function Team() {
@@ -20,11 +20,16 @@ export function Team() {
 
           <div className="mt-12 border-t border-night-line pt-8">
             <p className="text-[13.5px] text-night-mute">Supported by</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-6">
               {SUPPORTERS.map(([src, alt]) => (
-                <div key={src} className="grid h-14 place-items-center bg-night-ink/90 px-5 transition-colors hover:bg-white">
-                  <Image src={src} alt={alt} width={96} height={48} className="h-8 w-auto object-contain grayscale" />
-                </div>
+                <Image
+                  key={src}
+                  src={src}
+                  alt={alt}
+                  width={140}
+                  height={40}
+                  className="h-7 w-auto object-contain brightness-0 invert opacity-70 transition-opacity hover:opacity-100 md:h-8"
+                />
               ))}
             </div>
           </div>

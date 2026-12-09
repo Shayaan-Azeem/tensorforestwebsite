@@ -108,14 +108,14 @@ export function Hero() {
             </h1>
             <div>
               <p className="max-w-[46ch] text-[16.5px] leading-relaxed text-night-mute">
-                Open-source drones that measure what’s growing in a forest. Built by three of us in Oakville, Ontario.
+                Open source drones and satellite models for measuring forest health, wildfire fuel, and soil carbon. Built by three of us in Oakville, Ontario.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                <a href="/writing/drone" className=" bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">
-                  How the drone works
+                <a href="#overview" className="bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">
+                  Project overview
                 </a>
-                <a href="/writing" className=" border border-night-line px-5 py-2.5 text-[14px] text-night-ink transition-colors hover:border-night-mute">
-                  Read what we found
+                <a href="/writing" className="border border-night-line px-5 py-2.5 text-[14px] text-night-ink transition-colors hover:border-night-mute">
+                  Read the writeups
                 </a>
               </div>
             </div>

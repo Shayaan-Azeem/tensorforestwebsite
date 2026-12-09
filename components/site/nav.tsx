@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
 const LINKS = [
+  ['Overview', '#overview'],
   ['Writing', '/writing'],
 ]
 
@@ -26,7 +27,11 @@ export function Nav() {
         </a>
         <div className="flex items-center gap-1 text-[13.5px]">
           {LINKS.map(([l, h]) => (
-            <a key={h} href={h} className="hidden px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink sm:block">
+            <a
+              key={h}
+              href={h}
+              className={`${h.startsWith('#') ? 'hidden sm:block' : 'block'} px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink`}
+            >
               {l}
             </a>
           ))}
