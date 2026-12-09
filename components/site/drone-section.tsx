@@ -50,6 +50,7 @@ export function DroneSection() {
           <SectionHead dark title={<>One airframe, three sensors.</>}>
             Our third prototype is a carbon quad with a downward LiDAR, a full-spectrum camera and a GPS mast. A Raspberry Pi logs every reading
             against the ArduPilot flight log. Click a part to read what it does.
+                      <a href="/writing/drone" className="mt-4 block w-fit text-night-ink underline decoration-1 underline-offset-4 hover:opacity-75">How the drone works <span aria-hidden>→</span></a>
           </SectionHead>
         </div>
       </div>

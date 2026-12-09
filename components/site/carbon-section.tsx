@@ -5,7 +5,7 @@ import { lerpRamp, PEAT, rgb, useJSON, useNearView, type Carbon } from '@/lib/si
 import { Caption, SectionHead, Stat } from './primitives'
 
 type Geo = { features: { id: string; geometry: { type: string; coordinates: number[][][] | number[][][][] } }[] }
-type Mode = 'd100' | 'pred' | 'd30'
+export type Mode = 'd100' | 'pred' | 'd30'
 
 // Albers equal-area conic tuned for Canada
 const D = Math.PI / 180
@@ -21,16 +21,16 @@ function albers(lon: number, lat: number): [number, number] {
 const code = (v: number | null, scale: number) => (v && v > 0 ? Math.min(1, Math.log1p(v) / Math.log1p(scale)) : -1)
 const peat = (t: number) => lerpRamp(PEAT, t)
 
-const FEATURE_NAMES: Record<string, [string, 'loc' | 'ter' | 'spec']> = {
+export const FEATURE_NAMES: Record<string, [string, 'loc' | 'ter' | 'spec']> = {
   lat: ['Latitude', 'loc'], lon: ['Longitude', 'loc'],
   elevation_mean5: ['Elevation, local mean', 'ter'], elevation_tile: ['Elevation, tile mean', 'ter'], elevation: ['Elevation', 'ter'],
   elevation_mean17: ['Elevation, wide mean', 'ter'], slope: ['Slope', 'ter'], relief_tile: ['Relief', 'ter'],
   ndmi_tile: ['Moisture index (NDMI)', 'spec'], lst_tile: ['Surface temperature', 'spec'], nir08_tile: ['Near-infrared', 'spec'],
   ndwi_tile: ['Water index (NDWI)', 'spec'], ndvi_tile: ['NDVI', 'spec'], swir16_tile: ['Shortwave infrared', 'spec'], ndmi_mean17: ['NDMI, wide mean', 'spec'],
 }
-const GROUP_COLOR = { loc: '#0e110e', ter: '#97602c', spec: '#e15fd8' }
+export const GROUP_COLOR = { loc: '#0e110e', ter: '#97602c', spec: '#e15fd8' }
 
-function CanadaMap({ carbon, mode }: { carbon: Carbon; mode: Mode }) {
+export function CanadaMap({ carbon, mode }: { carbon: Carbon; mode: Mode }) {
   const land = useJSON<Geo>('/data/land.json')
   const cv = useRef<HTMLCanvasElement>(null)
   const [tip, setTip] = useState<{ x: number; y: number; i: number } | null>(null)
@@ -110,7 +110,7 @@ function CanadaMap({ carbon, mode }: { carbon: Carbon; mode: Mode }) {
   )
 }
 
-function Scatter({ carbon }: { carbon: Carbon }) {
+export function Scatter({ carbon }: { carbon: Carbon }) {
   const cv = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = cv.current
@@ -148,7 +148,7 @@ function Scatter({ carbon }: { carbon: Carbon }) {
   return <canvas ref={cv} className="block aspect-square w-full" aria-label="Predicted versus measured tile-mean carbon, log scales" />
 }
 
-function TileWall({ carbon }: { carbon: Carbon }) {
+export function TileWall({ carbon }: { carbon: Carbon }) {
   const cv = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const im = new Image()
@@ -179,7 +179,7 @@ function TileWall({ carbon }: { carbon: Carbon }) {
   return <canvas ref={cv} className="block w-full rounded-lg [image-rendering:pixelated]" aria-label="All 2,791 sample tiles, sorted from most to least carbon" />
 }
 
-function Samples({ carbon }: { carbon: Carbon }) {
+export function Samples({ carbon }: { carbon: Carbon }) {
   const ref = useRef<HTMLDivElement>(null)
   const rows = carbon.samples.slice(0, 6)
   useEffect(() => {
@@ -231,8 +231,9 @@ export function CarbonSection() {
       <div className="gutter py-24 md:py-32">
         <div className="shell">
           <SectionHead title={<>Most of the carbon is where you can&apos;t see it.</>}>
-            Peat fires smoulder deep, so we asked how much soil carbon sits below the surface across Canada&apos;s peatlands, and whether a model can predict it from
+            We asked how much soil carbon sits below the surface across Canada&apos;s peatlands, and whether a model can predict it from
             satellite imagery and terrain. We trained one, the Terraformer, and tested it only on regions it never saw.
+                      <a href="/writing/soil-carbon" className="mt-4 block w-fit text-ink underline decoration-1 underline-offset-4 hover:opacity-75">How we built the carbon model <span aria-hidden>→</span></a>
           </SectionHead>
 
           <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
@@ -325,7 +326,7 @@ export function CarbonSection() {
             </div>
             <div className="mt-4">{carbon ? <TileWall carbon={carbon} /> : <div className="aspect-[3.3] w-full rounded-lg bg-paper-2" />}</div>
             <Caption>
-              Each square is one site&apos;s 0–100 cm carbon tile at 500 m per pixel. Targets come from a national modelled soil-carbon map, not field cores, so the
+              Each square is one site&apos;s 0–100 cm carbon tile (shown downsampled; the source grid is about 250 m per pixel). Targets come from a national modelled soil-carbon map, not field cores, so the
               Terraformer learns to reproduce that map. Units taken as kg C/m².
             </Caption>
           </div>

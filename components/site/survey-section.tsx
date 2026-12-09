@@ -33,6 +33,7 @@ export function SurveySection() {
           <SectionHead title={<>Three layers of one Oakville forest.</>}>
             On 11 December 2024 we flew five flights over a forest block and the open field beside it. Every aerial frame was paired with the LiDAR pulse fired at the same
             moment, then stacked: what the camera saw, how green it is, and how tall it stands.
+                      <a href="/writing/lidar-ndvi" className="mt-4 block w-fit text-ink underline decoration-1 underline-offset-4 hover:opacity-75">What the LiDAR and NDVI showed <span aria-hidden>→</span></a>
           </SectionHead>
 
           <div ref={nearRef} className="mt-12">

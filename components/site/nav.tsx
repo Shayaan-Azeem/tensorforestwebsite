@@ -8,6 +8,7 @@ const LINKS = [
   ['Survey', '#survey'],
   ['Fire', '#fire'],
   ['Carbon', '#carbon'],
+  ['Writing', '/writing'],
   ['Team', '#team'],
 ]
 

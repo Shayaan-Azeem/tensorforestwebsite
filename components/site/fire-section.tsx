@@ -12,7 +12,7 @@ const FUEL = {
 } as const
 const DIRS: [string, number][] = [['N', -90], ['E', 0], ['S', 90], ['W', 180]]
 
-export function FireSection() {
+export function FireSection({ bare = false }: { bare?: boolean } = {}) {
   const survey = useJSON<Survey>('/data/survey.json')
   const fuel = useJSON<Fuel>('/data/fuel.json')
   const [viewRef, inView] = useInView<HTMLDivElement>('0px')
@@ -180,16 +180,8 @@ export function FireSection() {
     return ((frac * n * cell * cell) / 10000).toFixed(2)
   }
 
-  return (
-    <section id="fire" className="bg-night text-night-ink">
-      <div className="gutter py-24 md:py-32">
-        <div className="shell">
-          <SectionHead dark title={<>Where a fire would run, and where it would dig in.</>}>
-            Each surveyed patch becomes a fuel class: the dormant field grass or the forest stand. Light a fire anywhere on the map and change the wind. Grass carries
-            a fast, thin front; the forest burns slower but holds heat far longer.
-          </SectionHead>
-
-          <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+  const lab = (
+          <div className={`${bare ? '' : 'mt-12'} grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]`}>
             <div ref={viewRef} className="relative overflow-hidden rounded-2xl bg-[#080a08]">
               <canvas
                 ref={canvas}
@@ -250,6 +242,21 @@ export function FireSection() {
               </Caption>
             </div>
           </div>
+  )
+
+  if (bare) return <div className="rounded-2xl bg-night p-4 text-night-ink sm:p-5">{lab}</div>
+
+  return (
+    <section id="fire" className="bg-night text-night-ink">
+      <div className="gutter py-24 md:py-32">
+        <div className="shell">
+          <SectionHead dark title={<>Where a fire would run, and where it would dig in.</>}>
+            Each surveyed patch becomes a fuel class: the dormant field grass or the forest stand. Light a fire anywhere on the map and change the wind. Grass carries
+            a fast, thin front; the forest burns slower but holds heat far longer.
+                      <a href="/writing/fire" className="mt-4 block w-fit text-night-ink underline decoration-1 underline-offset-4 hover:opacity-75">How the fire model works <span aria-hidden>→</span></a>
+          </SectionHead>
+
+          {lab}
         </div>
       </div>
     </section>
