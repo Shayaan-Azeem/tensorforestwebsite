@@ -184,13 +184,13 @@ export function FireSection() {
     <section id="fire" className="bg-night text-night-ink">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <SectionHead dark fig="FIG. 03" kicker="From vegetation to fuel" title={<>Where a fire would run, and where it would dig in.</>}>
+          <SectionHead dark title={<>Where a fire would run, and where it would dig in.</>}>
             Each surveyed patch becomes a fuel class: the dormant field grass or the forest stand. Light a fire anywhere on the map and change the wind. Grass carries
             a fast, thin front; the forest burns slower but holds heat far longer.
           </SectionHead>
 
           <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-            <div ref={viewRef} className="relative overflow-hidden rounded-2xl border border-night-line bg-[#080a08]">
+            <div ref={viewRef} className="relative overflow-hidden rounded-2xl bg-[#080a08]">
               <canvas
                 ref={canvas}
                 onPointerDown={onPointer}
@@ -198,25 +198,25 @@ export function FireSection() {
                 style={{ aspectRatio: fuel ? `${fuel.w} / ${fuel.h}` : '1 / 1', touchAction: 'manipulation' }}
                 aria-label="Fire spread simulation. Click or tap to start a fire."
               />
-              <div className="label pointer-events-none absolute left-4 top-4 text-night-mute">click anywhere to ignite</div>
-              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center rounded-full border border-night-line bg-night/70 backdrop-blur">
+              <div className="pointer-events-none absolute left-4 top-4 text-[13px] text-night-mute">Click the map to start a fire</div>
+              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center rounded-full border border-night-line bg-night">
                 <div className="h-6 w-0.5 origin-center rounded bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
                   <div className="-ml-[3.5px] size-0 border-x-[4.5px] border-b-[7px] border-x-transparent border-b-ember" />
                 </div>
-                <span className="label absolute -bottom-5 text-[10px] text-night-mute">wind</span>
+                <span className="absolute -bottom-5 text-[11px] text-night-mute">wind</span>
               </div>
             </div>
 
             <div className="flex flex-col gap-4">
-              <div className="on-night grid gap-4 rounded-2xl border border-night-line bg-night-2 p-5">
+              <div className="on-night grid gap-5">
                 <div>
-                  <div className="label mb-2 text-night-mute">Wind blows toward</div>
+                  <div className="mb-2 text-[13.5px] text-night-mute">Wind blows toward</div>
                   <div className="seg">
                     {DIRS.map(([l, a]) => <button key={l} aria-pressed={wind === a} onClick={() => setWind(a)}>{l}</button>)}
                   </div>
                 </div>
                 <label className="block">
-                  <div className="label mb-2 flex justify-between text-night-mute"><span>Wind strength</span><span className="tnum text-night-ink">{Math.round(speed * 100)}%</span></div>
+                  <div className="mb-2 flex justify-between text-[13.5px] text-night-mute"><span>Wind strength</span><span className="tnum text-night-ink">{Math.round(speed * 100)}%</span></div>
                   <input type="range" min={0} max={100} value={Math.round(speed * 100)} onChange={(e) => setSpeed(+e.target.value / 100)} className="h-1 w-full cursor-pointer accent-[#ff6a2b]" />
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -226,11 +226,11 @@ export function FireSection() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-night-line bg-night-line">
+              <div className="mt-4 grid grid-cols-2 gap-6">
                 {([1, 2] as const).map((c) => {
                   const frac = c === 1 ? stats.grass : stats.forest
                   return (
-                    <div key={c} className="bg-night-2 p-4">
+                    <div key={c} className="border-t border-night-line pt-3">
                       <div className="flex items-center gap-2 text-[13px] text-night-mute">
                         <i className="size-2.5 rounded-sm" style={{ background: `rgb(${FUEL[c].color.join(',')})` }} />{FUEL[c].name}
                       </div>
@@ -243,10 +243,6 @@ export function FireSection() {
                     </div>
                   )
                 })}
-              </div>
-              <div className="label flex justify-between text-night-mute">
-                <span>Active front <b className="tnum font-medium text-ember">{stats.front}</b> cells</span>
-                <span>step <b className="tnum font-medium text-night-ink">{stats.tick}</b></span>
               </div>
               <Caption dark>
                 Illustrative cellular-automaton model, not a forecast. Fuel classes come from which flights covered each spot (forest vs field) on the

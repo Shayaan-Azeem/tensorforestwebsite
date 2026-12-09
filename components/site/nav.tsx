@@ -21,7 +21,7 @@ export function Nav() {
   }, [])
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'border-b border-night-line bg-night/80 backdrop-blur-md' : 'bg-transparent'}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'border-b border-night-line bg-night' : 'bg-transparent'}`}
     >
       <nav className="gutter flex h-14 items-center justify-between text-night-ink">
         <a href="#top" className="flex items-center gap-2.5" aria-label="TensorForest home">

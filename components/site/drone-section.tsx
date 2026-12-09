@@ -47,17 +47,16 @@ export function DroneSection() {
     <section id="drone" className="relative overflow-hidden bg-night text-night-ink">
       <div className="gutter pt-24 md:pt-32">
         <div className="shell">
-          <SectionHead dark fig="FIG. 01" kicker="The drone" title={<>One airframe, three ways of seeing.</>}>
-            Our third prototype carries a downward LiDAR, a full-spectrum camera and a GPS mast on a carbon quad, with a Raspberry Pi logging
-            it all against ArduPilot telemetry. Pull it apart below. Every part is clickable.
+          <SectionHead dark title={<>One airframe, three sensors.</>}>
+            Our third prototype is a carbon quad with a downward LiDAR, a full-spectrum camera and a GPS mast. A Raspberry Pi logs every reading
+            against the ArduPilot flight log. Click a part to read what it does.
           </SectionHead>
         </div>
       </div>
 
       <div ref={nearRef} className="gutter pb-24 pt-10 md:pb-32">
         <div className="shell grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <div ref={viewRef} className="canvas-host relative h-[min(72vh,680px)] min-h-[420px] overflow-hidden rounded-2xl border border-night-line bg-[radial-gradient(80%_70%_at_50%_40%,#162019_0%,#090b09_75%)]">
-            <div className="absolute inset-0 bg-[linear-gradient(#1a201a_1px,transparent_1px),linear-gradient(90deg,#1a201a_1px,transparent_1px)] bg-[size:48px_48px] opacity-40 [mask-image:radial-gradient(70%_60%_at_50%_55%,#000,transparent)]" />
+          <div ref={viewRef} className="canvas-host relative h-[min(72vh,680px)] min-h-[420px] overflow-hidden rounded-2xl bg-night-2">
             {near && (
               <DroneModel
                 explode={explode}
@@ -68,8 +67,7 @@ export function DroneSection() {
                 running={inView}
               />
             )}
-            <div className="label pointer-events-none absolute left-4 top-4 text-night-mute">TF-03 · schematic model</div>
-            <div className="label pointer-events-none absolute right-4 top-4 hidden text-night-mute sm:block">drag to orbit · scroll to zoom</div>
+            <div className="pointer-events-none absolute right-4 top-4 hidden text-[13px] text-night-mute sm:block">Drag to turn it</div>
             <div className="on-night absolute inset-x-4 bottom-4 flex flex-wrap items-center gap-3">
               <div className="seg">
                 <button aria-pressed={amount < 0.5} onClick={() => { setTouched(true); animateTo(explode, setAmount, 0) }}>Assembled</button>
@@ -84,26 +82,22 @@ export function DroneSection() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-2xl border border-night-line bg-night-2 p-5">
-              <div className="label flex justify-between text-night-mute">
-                <span>{sel.role}</span>
-                <span className="tnum">{String(PARTS.indexOf(sel) + 1).padStart(2, '0')} / {String(PARTS.length).padStart(2, '0')}</span>
-              </div>
-              <h3 className="mt-3 text-[22px] font-medium tracking-tight">{sel.name}</h3>
+            <div className="min-h-[170px]">
+              <h3 className="text-[22px] font-medium tracking-tight">{sel.name}</h3>
+              <p className="mt-1 text-[14px] text-night-mute">{sel.role}</p>
               <p className="mt-2 text-[15px] leading-relaxed text-night-mute">{sel.detail}</p>
             </div>
-            <ol className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-night-line bg-night-line sm:grid-cols-2 lg:grid-cols-1">
+            <ol className="grid grid-cols-1 border-t border-night-line sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-1">
               {PARTS.map((p, i) => (
                 <li key={p.key}>
                   <button
                     onClick={() => setPicked(picked === p.key ? null : p.key)}
                     onMouseEnter={() => setHover(p.key)}
                     onMouseLeave={() => setHover(null)}
-                    className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-[14px] transition-colors ${active === p.key ? 'bg-[#0b1d24] text-laser' : 'bg-night-2 text-night-ink hover:bg-[#151a15]'}`}
+                    className={`flex w-full items-center gap-3 border-b border-night-line py-2.5 text-left text-[14.5px] transition-colors ${active === p.key ? 'text-laser' : 'text-night-ink hover:text-white'}`}
                   >
-                    <span className="label tnum w-5 text-night-mute">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="tnum w-5 text-night-mute">{i + 1}</span>
                     <span className="flex-1">{p.name}</span>
-                    <span className="label hidden text-night-mute xl:inline">{p.role}</span>
                   </button>
                 </li>
               ))}

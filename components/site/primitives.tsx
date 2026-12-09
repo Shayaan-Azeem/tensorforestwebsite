@@ -1,17 +1,12 @@
 import type { ReactNode } from 'react'
 
 export function SectionHead({
-  fig, kicker, title, children, dark = false,
-}: { fig: string; kicker: string; title: ReactNode; children?: ReactNode; dark?: boolean }) {
+  title, children, dark = false,
+}: { title: ReactNode; children?: ReactNode; dark?: boolean }) {
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:items-end">
       <div>
-        <div className={`label flex items-center gap-3 ${dark ? 'text-night-mute' : 'text-mute'}`}>
-          <span className={dark ? 'text-night-ink' : 'text-ink'}>{fig}</span>
-          <span className={`h-px w-8 ${dark ? 'bg-night-line' : 'bg-line'}`} />
-          <span>{kicker}</span>
-        </div>
-        <h2 className={`mt-4 text-[clamp(30px,4.2vw,56px)] font-medium leading-[1.02] tracking-[-0.035em] text-balance ${dark ? 'text-night-ink' : 'text-ink'}`}>
+        <h2 className={`text-[clamp(30px,4.2vw,56px)] font-medium leading-[1.02] tracking-[-0.035em] text-balance ${dark ? 'text-night-ink' : 'text-ink'}`}>
           {title}
         </h2>
       </div>

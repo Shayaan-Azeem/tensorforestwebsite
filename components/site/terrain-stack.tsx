@@ -87,10 +87,9 @@ function Stack({ survey, exploded, focus }: { survey: Survey; exploded: boolean;
 
   const reg = (k: 'raw' | 'ndvi' | 'canopy') => (m: THREE.Material | null) => { if (m && !mats.current[k].includes(m)) { m.userData.base ??= m.opacity; mats.current[k].push(m) } }
 
-  const LayerLabel = ({ n, title, sub, y = 0.02 }: { n: string; title: string; sub: string; y?: number }) => (
+  const LayerLabel = ({ title, sub, y = 0.02 }: { n?: string; title: string; sub: string; y?: number }) => (
     <Html position={[cx + W * 0.36, y, cz]} center={false} zIndexRange={[10, 0]} style={{ pointerEvents: 'none', transform: 'translate(12px, -50%)' }}>
       <div className="whitespace-nowrap border-l border-[#3a443a] pl-2.5">
-        <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#8f988e]">{n}</div>
         <div className="text-[13px] font-medium text-[#eef2ec]">{title}</div>
         <div className="text-[11.5px] text-[#8f988e]">{sub}</div>
       </div>

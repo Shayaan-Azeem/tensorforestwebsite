@@ -30,15 +30,15 @@ export function SurveySection() {
     <section id="survey" className="bg-paper">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <SectionHead fig="FIG. 02" kicker="Field survey · 11 Dec 2024" title={<>Three layers of one Oakville forest.</>}>
-            Five flights over a forest block and the open field beside it. Every aerial frame was paired with the LiDAR pulse fired at the same
+          <SectionHead title={<>Three layers of one Oakville forest.</>}>
+            On 11 December 2024 we flew five flights over a forest block and the open field beside it. Every aerial frame was paired with the LiDAR pulse fired at the same
             moment, then stacked: what the camera saw, how green it is, and how tall it stands.
           </SectionHead>
 
           <div ref={nearRef} className="mt-12">
             <div ref={viewRef} className="canvas-host relative h-[min(78vh,720px)] min-h-[460px] overflow-hidden rounded-2xl bg-[radial-gradient(90%_80%_at_50%_30%,#142019_0%,#070907_75%)]">
               {near && survey && <TerrainStack survey={survey} exploded={exploded} focus={focus} running={inView} />}
-              {!survey && <div className="label absolute inset-0 grid place-items-center text-night-mute">Loading survey…</div>}
+              {!survey && <div className="absolute inset-0 grid place-items-center text-[13.5px] text-night-mute">Loading survey…</div>}
               <div className="on-night absolute inset-x-4 top-4 flex flex-wrap items-center gap-2">
                 <div className="seg">
                   <button aria-pressed={exploded} onClick={() => setExploded(true)}>Exploded</button>
@@ -50,12 +50,12 @@ export function SurveySection() {
                   ))}
                 </div>
               </div>
-              <div className="pointer-events-none absolute bottom-4 left-4 hidden gap-4 rounded-xl border border-night-line bg-night/75 px-3.5 py-2.5 text-[12px] text-night-mute backdrop-blur sm:flex">
+              <div className="pointer-events-none absolute bottom-4 left-4 hidden gap-4 rounded-xl bg-night px-3.5 py-2.5 text-[12.5px] text-night-mute sm:flex">
                 <span className="flex items-center gap-2"><i className="h-0.5 w-4 bg-night-ink" />drone track</span>
                 <span className="flex items-center gap-2"><i className="h-3 w-px bg-laser" />LiDAR pulse</span>
                 <span className="flex items-center gap-2"><i className="size-2 rounded-full bg-white" />canopy return &gt; {survey?.floor.toFixed(1)} m</span>
               </div>
-              <div className="label pointer-events-none absolute bottom-4 right-4 text-night-mute">drag to orbit</div>
+              <div className="pointer-events-none absolute bottom-4 right-4 text-[13px] text-night-mute">Drag to turn it</div>
             </div>
             <Caption>
               Ground layers are placed from GPS, heading and LiDAR height, so expect seams of about 5 m. Canopy relief is height above the lowest nearby return,
@@ -72,15 +72,15 @@ export function SurveySection() {
 
           <div className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div>
-              <div className="label text-mute"><span className="text-ink">FIG. 02b</span> · one frame, two ways</div>
+              <h3 className="text-[15px] font-medium text-ink">One frame, two ways. Drag across it.</h3>
               <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-xl bg-night">
                 <img src={`/survey/frame_${frame}_raw.jpg`} alt="Full-spectrum aerial frame" className="absolute inset-0 size-full object-cover" />
                 <img src={`/survey/frame_${frame}_ndvi.jpg`} alt="NDVI of the same frame" className="absolute inset-0 size-full object-cover" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
                 <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white" style={{ left: `calc(${split}% - 1px)` }}>
-                  <div className="absolute top-1/2 -ml-[11px] -mt-[11px] size-6 rounded-full border-2 border-white bg-black/40 backdrop-blur" />
+                  <div className="absolute top-1/2 -ml-[11px] -mt-[11px] size-6 rounded-full border-2 border-white bg-black/60" />
                 </div>
-                <span className="label absolute left-3 top-3 rounded-full bg-black/55 px-2 py-1 text-white">Full-spectrum</span>
-                <span className="label absolute right-3 top-3 rounded-full bg-black/55 px-2 py-1 text-white">NDVI</span>
+                <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[12.5px] text-white">Full-spectrum</span>
+                <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[12.5px] text-white">NDVI</span>
                 <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(+e.target.value)} aria-label="Compare full-spectrum and NDVI" className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
@@ -99,7 +99,7 @@ export function SurveySection() {
               </p>
               {lg && (
                 <div className="mt-8">
-                  <div className="label text-mute">What survived cleaning · {lg.photosTotal} stills</div>
+                  <h3 className="text-[15px] font-medium text-ink">What survived cleaning, out of {lg.photosTotal} stills</h3>
                   <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-paper-2">
                     {[
                       ['matched', '#2f8a4c'], ['ndvi_only', '#8fd45a'], ['on_ground', '#b9b3a6'], ['ground_closeup', '#d8d3c8'],

@@ -97,8 +97,8 @@ function CanadaMap({ carbon, mode }: { carbon: Carbon; mode: Mode }) {
     <div className="relative">
       <canvas ref={cv} onPointerMove={onMove} onPointerLeave={() => setTip(null)} className="block aspect-[1.32] w-full" aria-label="Map of Canada with 2,791 peatland sample sites coloured by soil carbon" />
       {tip && s && (
-        <div className="pointer-events-none absolute z-10 w-52 rounded-lg border border-line bg-white/95 p-2.5 text-[12.5px] shadow-lg backdrop-blur" style={{ left: Math.min(tip.x + 14, 9999), top: tip.y + 14, transform: tip.x > 400 ? 'translateX(calc(-100% - 28px))' : undefined }}>
-          <div className="label text-mute">{s[1].toFixed(2)}°N · {Math.abs(s[0]).toFixed(2)}°W</div>
+        <div className="pointer-events-none absolute z-10 w-52 rounded-lg border border-line bg-white/95 p-2.5 text-[12.5px] shadow-lg" style={{ left: Math.min(tip.x + 14, 9999), top: tip.y + 14, transform: tip.x > 400 ? 'translateX(calc(-100% - 28px))' : undefined }}>
+          <div className="text-[12px] text-mute">{s[1].toFixed(2)}°N · {Math.abs(s[0]).toFixed(2)}°W</div>
           <dl className="tnum mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
             <dt className="text-mute">0–30 cm</dt><dd>{s[2]?.toFixed(1) ?? '—'} kg/m²</dd>
             <dt className="text-mute">0–100 cm</dt><dd>{s[3]?.toFixed(1) ?? '—'} kg/m²</dd>
@@ -230,7 +230,7 @@ export function CarbonSection() {
     <section id="carbon" ref={nearRef} className="bg-paper">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <SectionHead fig="FIG. 04" kicker="Terraformer · peatland carbon" title={<>Most of the carbon is where you can&apos;t see it.</>}>
+          <SectionHead title={<>Most of the carbon is where you can&apos;t see it.</>}>
             Peat fires smoulder deep, so we asked how much soil carbon sits below the surface across Canada&apos;s peatlands, and whether a model can predict it from
             satellite imagery and terrain. We trained one, the Terraformer, and tested it only on regions it never saw.
           </SectionHead>
@@ -245,7 +245,7 @@ export function CarbonSection() {
           <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="label text-mute"><span className="text-ink">FIG. 04a</span> · every site, coloured by carbon</div>
+                <h3 className="text-[15px] font-medium text-ink">Every site, coloured by carbon</h3>
                 <div className="seg">
                   {([['d100', 'Measured 0–100 cm'], ['pred', 'Predicted'], ['d30', '0–30 cm']] as [Mode, string][]).map(([k, l]) => (
                     <button key={k} aria-pressed={mode === k} onClick={() => setMode(k)}>{l}</button>
@@ -263,7 +263,7 @@ export function CarbonSection() {
             </div>
 
             <div>
-              <div className="label text-mute"><span className="text-ink">FIG. 04b</span> · leaderboard, R² on unseen regions</div>
+              <h3 className="text-[15px] font-medium text-ink">Leaderboard, R² on unseen regions</h3>
               <div className="mt-4 grid gap-2.5">
                 {runs.map((r) => {
                   const hl = r.key === 'ensemble' || r.key === 'terraformer_all_t4'
@@ -287,12 +287,12 @@ export function CarbonSection() {
 
           <div className="mt-20 grid gap-10 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
             <div>
-              <div className="label text-mute"><span className="text-ink">FIG. 04c</span> · predicted vs measured</div>
+              <h3 className="text-[15px] font-medium text-ink">Predicted vs measured</h3>
               <div className="mt-4">{carbon && <Scatter carbon={carbon} />}</div>
               <Caption>Tile means for all 2,791 sites, kg C/m², log scales. The models nail each square&apos;s overall level (rank correlation {tf?.spearman.toFixed(2)}) but miss much of the detail inside it.</Caption>
             </div>
             <div>
-              <div className="label text-mute"><span className="text-ink">FIG. 04d</span> · what drives the predictions</div>
+              <h3 className="text-[15px] font-medium text-ink">What drives the predictions</h3>
               <div className="mt-4 grid gap-2">
                 {carbon?.importance.map(([k, v]) => {
                   const [name, g] = FEATURE_NAMES[k] ?? [k, 'spec']
@@ -312,7 +312,7 @@ export function CarbonSection() {
               <Caption>LightGBM gain, top 12 of 19 inputs. Terrain and position carry most of the signal; imagery alone tops out around R² 0.2.</Caption>
             </div>
             <div className="md:col-span-2 lg:col-span-1">
-              <div className="label text-mute"><span className="text-ink">FIG. 04e</span> · held-out tiles, measured | predicted</div>
+              <h3 className="text-[15px] font-medium text-ink">Held-out tiles, measured | predicted</h3>
               <div className="mt-4">{carbon && <Samples carbon={carbon} />}</div>
               <Caption>Six sites from regions the model never trained on, 0–100 cm. Slate is open water.</Caption>
             </div>
@@ -320,8 +320,8 @@ export function CarbonSection() {
 
           <div className="mt-20">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="label text-mute"><span className="text-ink">FIG. 04f</span> · all 2,791 tiles, richest first</div>
-              <div className="label text-mute">{carbon ? `${(carbon.summary.land_pixels / 1e6).toFixed(1)}M land pixels` : ''}</div>
+              <h3 className="text-[15px] font-medium text-ink">All 2,791 tiles, richest first</h3>
+              <div className="text-[13px] text-mute">{carbon ? `${(carbon.summary.land_pixels / 1e6).toFixed(1)}M land pixels` : ''}</div>
             </div>
             <div className="mt-4">{carbon ? <TileWall carbon={carbon} /> : <div className="aspect-[3.3] w-full rounded-lg bg-paper-2" />}</div>
             <Caption>

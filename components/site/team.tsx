@@ -14,10 +14,7 @@ export function Team() {
     <section id="team" className="bg-night text-night-ink">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <div className="label flex items-center gap-3 text-night-mute">
-            <span className="text-night-ink">FIG. 05</span><span className="h-px w-8 bg-night-line" /><span>Team</span>
-          </div>
-          <h2 className="mt-6 max-w-[16ch] text-[clamp(40px,7vw,104px)] font-medium leading-[0.92] tracking-[-0.05em]">
+          <h2 className="max-w-[16ch] text-[clamp(40px,7vw,104px)] font-medium leading-[0.92] tracking-[-0.05em]">
             Want to fly with us?
           </h2>
           <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
@@ -30,17 +27,17 @@ export function Team() {
                 tensorforest.team@gmail.com <span aria-hidden>→</span>
               </a>
             </div>
-            <ul className="grid gap-px overflow-hidden rounded-2xl border border-night-line bg-night-line">
+            <ul className="border-t border-night-line">
               {TEAM.map((n) => (
-                <li key={n} className="flex items-center justify-between bg-night-2 px-5 py-3.5 text-[15px]">
-                  {n}<span className="label text-night-mute">Founder</span>
+                <li key={n} className="flex items-center justify-between border-b border-night-line py-3.5 text-[15px]">
+                  {n}<span className="text-[13.5px] text-night-mute">Founder</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div className="mt-20 border-t border-night-line pt-8">
-            <p className="label text-night-mute">Supported by</p>
+            <p className="text-[13.5px] text-night-mute">Supported by</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {SUPPORTERS.map(([src, alt]) => (
                 <div key={src} className="grid h-14 place-items-center rounded-xl bg-night-ink/90 px-5 transition-colors hover:bg-white">
@@ -50,7 +47,7 @@ export function Team() {
             </div>
           </div>
 
-          <footer className="label mt-20 flex flex-wrap justify-between gap-3 border-t border-night-line pt-6 text-night-mute">
+          <footer className="mt-20 text-[13px] flex flex-wrap justify-between gap-3 border-t border-night-line pt-6 text-night-mute">
             <span>© {new Date().getFullYear()} TensorForest · Oakville, Ontario</span>
             <a href="https://github.com/TensorForest" className="hover:text-night-ink">GitHub ↗</a>
           </footer>
