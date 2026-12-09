@@ -69,7 +69,7 @@ export function Overview() {
                     </div>
                     <div className="hidden aspect-[4/3] overflow-hidden bg-paper sm:block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={article.img} alt="" className="size-full object-cover" />
+                      <img src={article.img} alt="" loading="lazy" className="size-full object-cover" />
                     </div>
                   </Link>
                 </li>
