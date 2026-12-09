@@ -1,5 +1,6 @@
 import { Article, Figure, H2, H3, List, P, Pair } from '@/components/article/article'
-import { CompareFigure, TerrainFigure, TracksFigure } from "@/components/article/figures"
+import { CompareFigure, TracksFigure } from "@/components/article/figures"
+import { SiteModel } from "@/components/article/site-model"
 import { CleaningBars, FlightStrip, NdviVsRelief } from "@/components/article/charts"
 
 export const metadata = { title: 'What the LiDAR and NDVI showed | TensorForest' }
@@ -95,21 +96,25 @@ export default function Page() {
         <NdviVsRelief />
       </Figure>
 
-      <H2>Stacking the three layers</H2>
+      <H2>Rebuilding the map in 3D</H2>
       <P>
-        To build the map below, we projected every paired photo onto the ground from its GPS coordinate, heading, and the GoPro’s roughly 86° × 68° field of view. Blending overlapping frames turned everything to mush, so we switched to nadir-priority compositing: each ground cell takes its pixel from whichever photo’s centre was closest. The top layer interpolates LiDAR canopy relief between flight lines.
+        Our first map just projected each photo onto the ground from its GPS position and heading. That left seams around 5 m wide and whole patches visibly out of place. So we rebuilt every site in OpenDroneMap, which matches visual features across overlapping photos, works out where each camera actually was, and builds a 3D surface from that instead of trusting raw GPS.
       </P>
-      <Figure n={7} wide caption="Full-spectrum mosaic, relative NDVI, and LiDAR canopy relief stacked in 3D. Drag to rotate. White lines are flight tracks; blue drops are LiDAR pulses.">
-        <TerrainFigure />
+      <Figure n={7} wide caption="OpenDroneMap reconstructions of three Oakville sites. Drag to orbit. Switch between the full-spectrum orthophoto, NDVI, satellite imagery draped on the surface, and the raw point cloud. Blue lines are LiDAR pulses from the drone down to where they hit.">
+        <SiteModel />
       </Figure>
       <P>
-        To be blunt, the mosaic is rough. Placing frames from GPS and heading alone leaves seams around 5 m wide, and parts of it are visibly misaligned. It’s good enough to prove the forest is greener and taller than the field. It’s not good enough to measure a single tree.
+        For this survey it placed 302 of the 456 photos and built 3.7 million surface points over 258 × 191 m. A 3.7 m shift lines its edges up with satellite imagery. One fix mattered a lot: our stills were shot in GoPro’s Linear mode, and early runs that treated the lens as a fisheye bent tree trunks and path edges. Telling it the lens is a plain perspective lens straightened them out.
+      </P>
+      <Pair
+        a="Over open ground, the photo model and the LiDAR agree. They sit a median 1.5 m apart across 61 frames, with r = 0.85."
+        b="Over the forest they disagree by about 5 m across 227 frames. In December the photos land on bare branch tops, while the laser slips through to lower branches and the ground."
+      />
+      <P>
+        The other two sites were harder. On December 10 we only had GoPro video, and the GoPro’s GPS froze halfway through, so we geotagged 1-second frames with the flight controller’s GPS instead. OpenDroneMap solved the camera path from 117 of 292 frames but couldn’t build a surface over uniform grass, so that ground comes from the LiDAR. The December 14 ravine forest, about 3 km east, got 144 of 205 photos placed and 2.0 million points, but the LiDAR wasn’t logging that day and nothing lined up with satellite imagery. Treat its heights as rough.
       </P>
 
       <H2>Next up</H2>
-      <P>
-        We’re rebuilding the orthomosaics properly in OpenDroneMap, which stitches overlapping photos by matching visual features instead of trusting raw GPS. That covers three Oakville sites: a December 10 LiDAR test over a soccer field, this December 11 survey, and a ravine forest about 3 km east flown on December 14. The ravine is the tricky one: only 125 of 205 photos aligned over the bare December canopy.
-      </P>
       <List
         items={[
           'Fly a calibration card so NDVI stops being relative.',
