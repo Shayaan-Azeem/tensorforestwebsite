@@ -22,7 +22,7 @@ export function Overview() {
             </div>
             <div className="space-y-4 text-[16.5px] leading-[1.65] text-ink-2">
               <p>
-                Commercial wildfire mapping drones cost $25,000 or more, while public satellites only see tens of metres per pixel. Over three hardware iterations in Oakville, Ontario, we built a low cost open source drone carrying a full spectrum GoPro and a downward single point LiDAR to measure vegetation health and canopy structure.
+                Commercial wildfire mapping drones cost $25,000 or more, while public satellites only see tens of metres per pixel. Over three hardware iterations, we built a low cost open source drone carrying a full spectrum GoPro and a downward single point LiDAR to measure vegetation health and canopy structure.
               </p>
               <p>
                 To test the full pipeline end to end, we flew five survey missions over an Oakville forest and adjacent field in December 2024, rebuilt 3D site surfaces in OpenDroneMap, fed the mapped fuel boundary into an illustrative fire spread model, and trained Terraformer to estimate underground peatland carbon across Canada.
@@ -67,7 +67,7 @@ export function Overview() {
                       <p className="mt-1.5 max-w-[60ch] text-[15px] leading-relaxed text-ink-2">{article.blurb}</p>
                       <p className="mt-2.5 font-mono text-[12.5px] text-mute">{article.stat}</p>
                     </div>
-                    <div className="hidden aspect-[4/3] overflow-hidden bg-paper sm:block">
+                    <div className="hidden aspect-[4/3] overflow-hidden rounded-xl bg-paper sm:block">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={article.img} alt="" loading="lazy" className="size-full object-cover" />
                     </div>
