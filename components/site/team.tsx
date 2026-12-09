@@ -11,19 +11,14 @@ const SUPPORTERS: [string, string][] = [
 export function Team() {
   return (
     <section id="team" className="bg-night text-night-ink">
-      <div className="gutter py-24 md:py-32">
+      <div className="gutter py-16 md:py-20">
         <div className="shell">
-          <h2 className="max-w-[16ch] text-[clamp(40px,7vw,104px)] font-medium leading-[0.92] tracking-[-0.05em]">
-            Fly with us.
-          </h2>
-          <p className="mt-8 max-w-[52ch] text-[17px] leading-relaxed text-night-mute">
-            Arnnav Kudale, Shayaan Azeem and Rohanth Marem. We started this in high school in Oakville. If you manage land, have a dataset, or just want to talk drones, email us.
+          <p className="max-w-[60ch] text-[17px] leading-relaxed text-night-mute">
+            TensorForest is Arnnav Kudale, Shayaan Azeem and Rohanth Marem, from Oakville, Ontario. If you manage land, have a dataset, or want to talk drones, email{' '}
+            <a href="mailto:tensorforest.team@gmail.com" className="text-night-ink underline underline-offset-4 hover:opacity-80">tensorforest.team@gmail.com</a>.
           </p>
-          <a href="mailto:tensorforest.team@gmail.com" className="mt-6 inline-flex items-center gap-2 bg-night-ink px-5 py-3 text-[15px] font-medium text-night transition-opacity hover:opacity-85">
-            tensorforest.team@gmail.com <span aria-hidden>→</span>
-          </a>
 
-          <div className="mt-20 border-t border-night-line pt-8">
+          <div className="mt-12 border-t border-night-line pt-8">
             <p className="text-[13.5px] text-night-mute">Supported by</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {SUPPORTERS.map(([src, alt]) => (

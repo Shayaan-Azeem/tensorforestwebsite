@@ -114,8 +114,8 @@ export function Hero() {
                 <a href="/writing/drone" className=" bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">
                   How the drone works
                 </a>
-                <a href="#survey" className=" border border-night-line px-5 py-2.5 text-[14px] text-night-ink transition-colors hover:border-night-mute">
-                  Look at the data
+                <a href="/writing" className=" border border-night-line px-5 py-2.5 text-[14px] text-night-ink transition-colors hover:border-night-mute">
+                  Read what we found
                 </a>
               </div>
             </div>

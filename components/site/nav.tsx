@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
 const LINKS = [
-  ['Data', '#survey'],
   ['Writing', '/writing'],
 ]
 
