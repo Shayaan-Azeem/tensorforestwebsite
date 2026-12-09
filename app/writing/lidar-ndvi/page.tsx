@@ -19,7 +19,7 @@ export default function Page() {
       chapter="Part 02 of 04"
       title="What the LiDAR and NDVI showed"
       subtitle="Oakville survey, December 11, 2024"
-      team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
+      team={['Shayaan Azeem', 'Rohanth Marem', 'Arnnav Kudale']}
       lead={<img src="/survey/frame_219_raw.jpg" alt="Full-spectrum aerial frame over the Oakville forest edge and trail junction" className="block aspect-[16/10] w-full object-cover" />}
       overview={
         <>

@@ -18,7 +18,7 @@ export default function Page() {
       chapter="Part 01 of 04"
       title="How the drone works"
       subtitle="Prototype 3, flown December 2024"
-      team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
+      team={['Shayaan Azeem', 'Rohanth Marem', 'Arnnav Kudale']}
       lead={<img src="/drones/v3.png" alt="TensorForest prototype 3 quadcopter" className="block aspect-[16/10] w-full bg-paper object-cover" />}
       overview={
         <>

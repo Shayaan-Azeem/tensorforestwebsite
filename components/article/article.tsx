@@ -11,6 +11,11 @@ type Heading = { id: string; text: string; level: 2 | 3 }
 
 const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
 
+const AUTHOR_LINKS: Record<string, string> = {
+  'Shayaan Azeem': 'https://shayaanazeem.com',
+  'Rohanth Marem': 'https://rohanth.com',
+}
+
 export function Article({
   chapter, title, subtitle, lead, team, overview, findings, children, prev, next,
 }: {
@@ -78,7 +83,24 @@ export function Article({
           <div id="overview" className="mt-10 grid scroll-mt-24 gap-6 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-10">
             <div>
               <h2 className="text-[14px] font-medium">Team</h2>
-              <ul className="mt-3 space-y-1 text-[15px] text-mute">{team.map((n) => <li key={n}>{n}</li>)}</ul>
+              <ul className="mt-3 space-y-1 text-[15px] text-mute">
+                {team.map((n) => (
+                  <li key={n}>
+                    {AUTHOR_LINKS[n] ? (
+                      <a
+                        href={AUTHOR_LINKS[n]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-line underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+                      >
+                        {n}
+                      </a>
+                    ) : (
+                      n
+                    )}
+                  </li>
+                ))}
+              </ul>
             </div>
             <div>
               <h2 className="text-[14px] font-medium">Overview</h2>

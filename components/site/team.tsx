@@ -14,7 +14,10 @@ export function Team() {
       <div className="gutter py-16 md:py-20">
         <div className="shell">
           <p className="max-w-[60ch] text-[17px] leading-relaxed text-night-mute">
-            TensorForest is Arnnav Kudale, Shayaan Azeem and Rohanth Marem, from Oakville, Ontario. If you manage land, have a dataset, or want to talk drones, email{' '}
+            TensorForest is{' '}
+            <a href="https://shayaanazeem.com" target="_blank" rel="noopener noreferrer" className="text-night-ink underline decoration-night-line underline-offset-4 hover:decoration-night-ink">Shayaan Azeem</a>,{' '}
+            <a href="https://rohanth.com" target="_blank" rel="noopener noreferrer" className="text-night-ink underline decoration-night-line underline-offset-4 hover:decoration-night-ink">Rohanth Marem</a>{' '}
+            and Arnnav Kudale, from Oakville, Ontario. If you manage land, have a dataset, or want to talk drones, email{' '}
             <a href="mailto:tensorforest.team@gmail.com" className="text-night-ink underline underline-offset-4 hover:opacity-80">tensorforest.team@gmail.com</a>.
           </p>
 

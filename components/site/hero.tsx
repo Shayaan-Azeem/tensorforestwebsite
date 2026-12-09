@@ -101,14 +101,36 @@ export function Hero() {
       style={{ height: still ? 'auto' : narrow ? '190svh' : '230svh' }}
     >
       <div className={`${still ? 'min-h-[100svh]' : 'sticky top-0 h-[100svh]'} flex flex-col overflow-hidden`}>
-        <div className="gutter pt-28 md:pt-32">
+        <div className="gutter pt-24 md:pt-28">
           <div className="shell grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end">
-            <h1 className="text-[clamp(44px,7.4vw,112px)] font-medium leading-[0.9] tracking-[-0.05em] text-balance">
-              Drones that map forests.
-            </h1>
+            <div>
+              <h1 className="text-[clamp(44px,7.4vw,112px)] font-medium leading-[0.9] tracking-[-0.05em] text-balance">
+                Drones that map forests.
+              </h1>
+              <div className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1.5 text-[15px] text-night-ink">
+                <a
+                  href="https://shayaanazeem.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-night-line underline-offset-4 transition-colors hover:decoration-night-ink"
+                >
+                  Shayaan Azeem
+                </a>
+                <a
+                  href="https://rohanth.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-night-line underline-offset-4 transition-colors hover:decoration-night-ink"
+                >
+                  Rohanth Marem
+                </a>
+                <span>Arnnav Kudale</span>
+                <span className="font-mono text-[12.5px] text-night-mute">Oakville, Ontario</span>
+              </div>
+            </div>
             <div>
               <p className="max-w-[46ch] text-[16.5px] leading-relaxed text-night-mute">
-                Open source drones and satellite models for measuring forest health, wildfire fuel, and soil carbon. Built by three of us in Oakville, Ontario.
+                Open source drones and satellite models for measuring forest health, wildfire fuel, and soil carbon.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <a href="#overview" className="bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">

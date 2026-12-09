@@ -18,7 +18,7 @@ export default function Page() {
       chapter="Part 04 of 04"
       title="Predicting peatland carbon from space"
       subtitle="Terraformer · 2,791 sites across Canada"
-      team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
+      team={['Shayaan Azeem', 'Rohanth Marem', 'Arnnav Kudale']}
       lead={<TileWallFigure />}
       overview={
         <>

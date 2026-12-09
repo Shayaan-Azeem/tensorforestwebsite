@@ -18,7 +18,7 @@ export default function Page() {
       chapter="Part 03 of 04"
       title="From fuel map to fire model"
       subtitle="An illustrative model on the December 2024 survey"
-      team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
+      team={['Shayaan Azeem', 'Rohanth Marem', 'Arnnav Kudale']}
       lead={<img src="/writing/fire.jpg" alt="Illustrative fire front spreading across the surveyed field toward the forest" className="block aspect-[2/1] w-full bg-night object-cover" />}
       overview={
         <>
