@@ -108,7 +108,7 @@ export function Hero() {
             </h1>
             <div>
               <p className="max-w-[46ch] text-[16.5px] leading-relaxed text-night-mute">
-                High-end wildfire drones cost $25,000+. So we started building our own in high school in Oakville: a modified GoPro, a downward LiDAR and a Raspberry Pi on a carbon quad. Prototype two crashed. Prototype three flew over local forest and came back with the data behind every map on this page.
+                Open-source drones that measure what’s growing in a forest. Built by three of us in Oakville, Ontario.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <a href="#drone" className="rounded-full bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">

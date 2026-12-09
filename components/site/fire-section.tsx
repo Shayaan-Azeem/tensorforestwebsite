@@ -12,7 +12,7 @@ const FUEL = {
 } as const
 const DIRS: [string, number][] = [['N', -90], ['E', 0], ['S', 90], ['W', 180]]
 
-export function FireSection({ bare = false }: { bare?: boolean } = {}) {
+export function FireSection({ bare = false, minimal = false }: { bare?: boolean; minimal?: boolean } = {}) {
   const survey = useJSON<Survey>('/data/survey.json')
   const fuel = useJSON<Fuel>('/data/fuel.json')
   const [viewRef, inView] = useInView<HTMLDivElement>('0px')
@@ -242,6 +242,25 @@ export function FireSection({ bare = false }: { bare?: boolean } = {}) {
               </Caption>
             </div>
           </div>
+  )
+
+  if (minimal) return (
+            <div ref={viewRef} className="relative overflow-hidden rounded-2xl bg-[#080a08]">
+              <canvas
+                ref={canvas}
+                onPointerDown={onPointer}
+                className="block w-full cursor-crosshair"
+                style={{ aspectRatio: fuel ? `${fuel.w} / ${fuel.h}` : '1 / 1', touchAction: 'manipulation' }}
+                aria-label="Illustrative fire-spread simulation. Click or tap anywhere on the map to start a fire."
+              />
+              <div className="pointer-events-none absolute left-4 top-4 text-[13px] text-night-mute">Click anywhere to light a fire</div>
+              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center rounded-full border border-night-line bg-night">
+                <div className="h-6 w-0.5 origin-center rounded bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
+                  <div className="-ml-[3.5px] size-0 border-x-[4.5px] border-b-[7px] border-x-transparent border-b-ember" />
+                </div>
+                <span className="absolute -bottom-5 text-[11px] text-night-mute">wind</span>
+              </div>
+            </div>
   )
 
   if (bare) return <div className="rounded-2xl bg-night p-4 text-night-ink sm:p-5">{lab}</div>

@@ -5,11 +5,8 @@ import { useEffect, useState } from 'react'
 
 const LINKS = [
   ['Drone', '#drone'],
-  ['Survey', '#survey'],
-  ['Fire', '#fire'],
-  ['Carbon', '#carbon'],
+  ['Data', '#survey'],
   ['Writing', '/writing'],
-  ['Team', '#team'],
 ]
 
 export function Nav() {

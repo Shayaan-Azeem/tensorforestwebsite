@@ -24,7 +24,7 @@ export function useCarbon() {
 
 /* ---------- survey ---------- */
 
-export function TerrainFigure({ initial = 'all' }: { initial?: LayerKey }) {
+export function TerrainFigure({ initial = 'all', minimal = false }: { initial?: LayerKey; minimal?: boolean }) {
   const survey = useSurvey()
   const [nearRef, near] = useNearView<HTMLDivElement>('600px')
   const [viewRef, inView] = useInView<HTMLDivElement>('100px')
@@ -34,7 +34,7 @@ export function TerrainFigure({ initial = 'all' }: { initial?: LayerKey }) {
     <div ref={nearRef}>
       <div ref={viewRef} className="canvas-host relative h-[min(70vh,560px)] min-h-[400px] bg-night">
         {near && survey && <TerrainStack survey={survey} exploded={exploded} focus={focus} running={inView} />}
-        <div className="on-night absolute inset-x-3 top-3 flex flex-wrap gap-2">
+        {!minimal && <div className="on-night absolute inset-x-3 top-3 flex flex-wrap gap-2">
           <div className="seg">
             <button aria-pressed={exploded} onClick={() => setExploded(true)}>Exploded</button>
             <button aria-pressed={!exploded} onClick={() => setExploded(false)}>Stacked</button>
@@ -44,7 +44,7 @@ export function TerrainFigure({ initial = 'all' }: { initial?: LayerKey }) {
               <button key={k} aria-pressed={focus === k} onClick={() => setFocus(k)}>{l}</button>
             ))}
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   )
@@ -193,7 +193,7 @@ export function NdviRampKey() {
 
 /* ---------- drone ---------- */
 
-export function DroneFigure() {
+export function DroneFigure({ minimal = false }: { minimal?: boolean } = {}) {
   const [nearRef, near] = useNearView<HTMLDivElement>('600px')
   const [viewRef, inView] = useInView<HTMLDivElement>('100px')
   const explode = useRef(0.85)
@@ -206,34 +206,34 @@ export function DroneFigure() {
     <div ref={nearRef} className="bg-night text-night-ink">
       <div ref={viewRef} className="canvas-host relative h-[min(64vh,520px)] min-h-[380px]">
         {near && <DroneModel explode={explode} active={active} onPick={(k) => setPicked(k ?? null)} onHover={setHover} showLabels={amount > 0.55} running={inView} />}
-        <div className="on-night absolute inset-x-3 bottom-3 flex items-center gap-3">
+        {!minimal && <div className="on-night absolute inset-x-3 bottom-3 flex items-center gap-3">
           <input
             type="range" min={0} max={100} value={Math.round(amount * 100)} aria-label="Take the drone apart"
             onChange={(e) => { explode.current = +e.target.value / 100; setAmount(+e.target.value / 100) }}
             className="h-1 w-40 cursor-pointer accent-[#5ad1ff]"
           />
           <span className="text-[12.5px] text-night-mute">Slide to take it apart. Click a part.</span>
-        </div>
+        </div>}
       </div>
-      <div className="min-h-[96px] border-t border-night-line px-4 py-3 text-[14px]">
+      {!minimal && <div className="min-h-[96px] border-t border-night-line px-4 py-3 text-[14px]">
         {sel ? (<><div className="font-medium">{sel.name}</div><p className="mt-1 leading-relaxed text-night-mute">{sel.detail}</p></>) : <p className="text-night-mute">Nothing selected.</p>}
-      </div>
+      </div>}
     </div>
   )
 }
 
 /* ---------- carbon ---------- */
 
-export function MapFigure() {
+export function MapFigure({ minimal = false }: { minimal?: boolean } = {}) {
   const [ref, carbon] = useCarbon()
   const [mode, setMode] = useState<Mode>('d100')
   return (
     <div ref={ref} className="bg-paper p-3">
-      <div className="seg mb-2">
+      {!minimal && <div className="seg mb-2">
         {([['d100', 'Measured 0–100 cm'], ['pred', 'Predicted'], ['d30', '0–30 cm']] as [Mode, string][]).map(([k, l]) => (
           <button key={k} aria-pressed={mode === k} onClick={() => setMode(k)}>{l}</button>
         ))}
-      </div>
+      </div>}
       {carbon ? <CanadaMap carbon={carbon} mode={mode} /> : <div className="aspect-[1.32]" />}
     </div>
   )
