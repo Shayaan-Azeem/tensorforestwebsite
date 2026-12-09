@@ -26,10 +26,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'TensorForest | Open source forest mapping drones',
-    description:
-      'Open source drones with LiDAR and full spectrum imagery for forest health, wildfire fuel mapping, and Canadian peatland carbon modelling.',
-    images: ['/writing/placed.jpg'],
   },
 }
 
