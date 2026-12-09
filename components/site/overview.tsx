@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { ARTICLES } from '@/lib/articles'
-import { ResolutionGraphic } from '@/components/site/resolution-graphic'
 
 const SUMMARY_NUMBERS: [string, string][] = [
   ['3', 'Drone prototypes built and field tested'],
@@ -41,8 +40,6 @@ export function Overview() {
               </div>
             ))}
           </dl>
-
-          <ResolutionGraphic />
 
           <div id="findings" className="mt-20">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5">
