@@ -9,8 +9,8 @@ import { Caption, SectionHead, Stat } from './primitives'
 const TerrainStack = dynamic(() => import('./terrain-stack'), { ssr: false })
 
 const FRAMES = [
-  { id: 219, label: 'Forest edge and trail junction' },
-  { id: 253, label: 'Over the forest block' },
+  { id: 219, label: 'Forest edge + trail' },
+  { id: 253, label: 'Over the forest' },
   { id: 123, label: 'Field and path' },
   { id: 397, label: 'Open field' },
 ]
@@ -30,10 +30,9 @@ export function SurveySection() {
     <section id="survey" className="bg-paper">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <SectionHead title={<>Three layers of one Oakville forest.</>}>
-            On 11 December 2024 we flew five flights over a forest block and the open field beside it. Every aerial frame was paired with the LiDAR pulse fired at the same
-            moment, then stacked: what the camera saw, how green it is, and how tall it stands.
-                      <a href="/writing/lidar-ndvi" className="mt-4 block w-fit text-ink underline decoration-1 underline-offset-4 hover:opacity-75">What the LiDAR and NDVI showed <span aria-hidden>→</span></a>
+          <SectionHead title={<>Five flights over one Oakville forest.</>}>
+            On December 11, 2024 we flew three runs over a forest block and two over the open field next to it. Every surviving aerial frame gets paired with the closest LiDAR reading and stacked into three layers: what the camera saw, how green it is, and how tall it stands.
+                      <a href="/writing/lidar-ndvi" className="mt-4 block w-fit text-ink underline decoration-1 underline-offset-4 hover:opacity-75">Read what the LiDAR and NDVI showed <span aria-hidden>→</span></a>
           </SectionHead>
 
           <div ref={nearRef} className="mt-12">
@@ -56,33 +55,32 @@ export function SurveySection() {
                 <span className="flex items-center gap-2"><i className="h-3 w-px bg-laser" />LiDAR pulse</span>
                 <span className="flex items-center gap-2"><i className="size-2 rounded-full bg-white" />canopy return &gt; {survey?.floor.toFixed(1)} m</span>
               </div>
-              <div className="pointer-events-none absolute bottom-4 right-4 text-[13px] text-night-mute">Drag to turn it</div>
+              <div className="pointer-events-none absolute bottom-4 right-4 text-[13px] text-night-mute">Drag to rotate</div>
             </div>
             <Caption>
-              Ground layers are placed from GPS, heading and LiDAR height, so expect seams of about 5 m. Canopy relief is height above the lowest nearby return,
-              interpolated between flight lines; GPS altitude alone was too noisy for absolute tree height.
+              Photos are placed from GPS, heading, and LiDAR height alone, so expect seams around 5 m. Canopy relief is height above a moving 60 s lower envelope, interpolated between flight lines. GPS altitude on its own was way too noisy for tree height.
             </Caption>
           </div>
 
           <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-            <Stat value={st ? st.paired : '—'} label={`aerial frames paired with a LiDAR reading, out of ${lg?.photosTotal ?? '…'} shot`} />
-            <Stat value={st ? `${(st.forestNdvi / st.fieldNdvi).toFixed(1)}×` : '—'} label={`greener: median NDVI of forest vs field frames (${st?.forestNdvi.toFixed(2)} vs ${st?.fieldNdvi.toFixed(2)})`} />
-            <Stat value={st ? `${st.maxRelief} m` : '—'} label={`tallest canopy return; only forest flights clear the field's ${survey?.floor.toFixed(1)} m noise floor`} />
-            <Stat value={st ? `r = ${st.rawR.toFixed(2)}` : '—'} label={`cheap JPEG NDVI against linear RAW sensor NDVI, ${st?.rawN} frames`} />
+            <Stat value={st ? st.paired : '—'} label={`aerial frames paired with LiDAR, out of ${lg?.photosTotal ?? '…'} shot`} />
+            <Stat value={st ? `${(st.forestNdvi / st.fieldNdvi).toFixed(1)}×` : '—'} label={`greener in the forest: median NDVI ${st?.forestNdvi.toFixed(2)} vs ${st?.fieldNdvi.toFixed(2)} in the field`} />
+            <Stat value={st ? `${st.maxRelief} m` : '—'} label={`tallest canopy return; only forest flights cleared the field’s ${survey?.floor.toFixed(1)} m noise floor`} />
+            <Stat value={st ? `r = ${st.rawR.toFixed(2)}` : '—'} label={`JPEG NDVI vs linear RAW sensor NDVI across ${st?.rawN} frames`} />
           </div>
 
           <div className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div>
-              <h3 className="text-[15px] font-medium text-ink">One frame, two ways. Drag across it.</h3>
+              <h3 className="text-[15px] font-medium text-ink">One frame, before and after NDVI. Drag the slider.</h3>
               <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-xl bg-night">
-                <img src={`/survey/frame_${frame}_raw.jpg`} alt="Full-spectrum aerial frame" className="absolute inset-0 size-full object-cover" />
-                <img src={`/survey/frame_${frame}_ndvi.jpg`} alt="NDVI of the same frame" className="absolute inset-0 size-full object-cover" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
+                <img src={`/survey/frame_${frame}_raw.jpg`} alt="Full-spectrum aerial photo from the Oakville survey" className="absolute inset-0 size-full object-cover" />
+                <img src={`/survey/frame_${frame}_ndvi.jpg`} alt="NDVI map computed from the same aerial photo" className="absolute inset-0 size-full object-cover" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
                 <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white" style={{ left: `calc(${split}% - 1px)` }}>
                   <div className="absolute top-1/2 -ml-[11px] -mt-[11px] size-6 rounded-full border-2 border-white bg-black/60" />
                 </div>
                 <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[12.5px] text-white">Full-spectrum</span>
                 <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[12.5px] text-white">NDVI</span>
-                <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(+e.target.value)} aria-label="Compare full-spectrum and NDVI" className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
+                <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(+e.target.value)} aria-label="Compare full-spectrum photo and NDVI" className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {FRAMES.map((f) => (
@@ -93,14 +91,13 @@ export function SurveySection() {
               </div>
             </div>
             <div className="flex flex-col justify-end">
-              <h3 className="text-[24px] font-medium leading-tight tracking-tight">The magenta is the point.</h3>
+              <h3 className="text-[24px] font-medium leading-tight tracking-tight">Yes, it’s supposed to be magenta.</h3>
               <p className="mt-3 text-[15.5px] leading-relaxed text-ink-2">
-                With the infrared filter removed, healthy leaves glow in the red channel. NDVI turns that into a number per pixel. In December the field grass is
-                dormant and frosted, so it scores lower than the forest. Paved trails read high: dark pixels skew the ratio, and the RAW files confirm it's real scene physics, not a processing bug.
+                With the infrared filter removed, healthy leaves blast the red channel. NDVI turns that into a relative score per pixel. In December the field grass is dormant and frosted, so it scores lower than the forest. Paved trails read higher than the field too, and checking the RAW files confirmed it’s real physics from dark pixels skewing the ratio, not a bug in our code.
               </p>
               {lg && (
                 <div className="mt-8">
-                  <h3 className="text-[15px] font-medium text-ink">What survived cleaning, out of {lg.photosTotal} stills</h3>
+                  <h3 className="text-[15px] font-medium text-ink">What actually survived cleaning (out of {lg.photosTotal} photos)</h3>
                   <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-paper-2">
                     {[
                       ['matched', '#2f8a4c'], ['ndvi_only', '#8fd45a'], ['on_ground', '#b9b3a6'], ['ground_closeup', '#d8d3c8'],
@@ -110,8 +107,8 @@ export function SurveySection() {
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13.5px]">
                     {[
-                      ['matched', '#2f8a4c', 'paired with LiDAR'], ['ndvi_only', '#8fd45a', 'aerial, logger paused'],
-                      ['on_ground', '#b9b3a6', 'sharp, on the ground'], ['ground_closeup', '#d8d3c8', 'blurry, camera in grass'],
+                      ['matched', '#2f8a4c', 'paired with LiDAR'], ['ndvi_only', '#8fd45a', 'airborne, logger paused'],
+                      ['on_ground', '#b9b3a6', 'sharp, still on the ground'], ['ground_closeup', '#d8d3c8', 'blurry grass close-ups'],
                     ].map(([k, c, l]) => (
                       <div key={k} className="flex items-center gap-2 text-mute">
                         <i className="size-2.5 rounded-sm" style={{ background: c }} />

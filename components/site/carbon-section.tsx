@@ -95,7 +95,7 @@ export function CanadaMap({ carbon, mode }: { carbon: Carbon; mode: Mode }) {
   const s = tip ? carbon.sites[tip.i] : null
   return (
     <div className="relative">
-      <canvas ref={cv} onPointerMove={onMove} onPointerLeave={() => setTip(null)} className="block aspect-[1.32] w-full" aria-label="Map of Canada with 2,791 peatland sample sites coloured by soil carbon" />
+      <canvas ref={cv} onPointerMove={onMove} onPointerLeave={() => setTip(null)} className="block aspect-[1.32] w-full" aria-label="Map of Canada showing 2,791 peatland sites coloured by soil carbon" />
       {tip && s && (
         <div className="pointer-events-none absolute z-10 w-52 rounded-lg border border-line bg-white/95 p-2.5 text-[12.5px] shadow-lg" style={{ left: Math.min(tip.x + 14, 9999), top: tip.y + 14, transform: tip.x > 400 ? 'translateX(calc(-100% - 28px))' : undefined }}>
           <div className="text-[12px] text-mute">{s[1].toFixed(2)}°N · {Math.abs(s[0]).toFixed(2)}°W</div>
@@ -139,13 +139,13 @@ export function Scatter({ carbon }: { carbon: Carbon }) {
       })
       x.globalAlpha = 1
       x.fillStyle = '#0e110e'; x.textAlign = 'left'; x.fillText('predicted ↑', M.l + 4, M.t + 10)
-      x.textAlign = 'right'; x.fillText('measured →', W - M.r, H - M.b - 6)
+      x.textAlign = 'right'; x.fillText('target map →', W - M.r, H - M.b - 6)
     }
     draw()
     const ro = new ResizeObserver(draw); ro.observe(c)
     return () => ro.disconnect()
   }, [carbon])
-  return <canvas ref={cv} className="block aspect-square w-full" aria-label="Predicted versus measured tile-mean carbon, log scales" />
+  return <canvas ref={cv} className="block aspect-square w-full" aria-label="Predicted versus target tile-mean soil carbon on log scales" />
 }
 
 export function TileWall({ carbon }: { carbon: Carbon }) {
@@ -176,7 +176,7 @@ export function TileWall({ carbon }: { carbon: Carbon }) {
       x.putImageData(out, 0, 0)
     }
   }, [carbon])
-  return <canvas ref={cv} className="block w-full rounded-lg [image-rendering:pixelated]" aria-label="All 2,791 sample tiles, sorted from most to least carbon" />
+  return <canvas ref={cv} className="block w-full rounded-lg [image-rendering:pixelated]" aria-label="All 2,791 peatland tiles sorted from highest to lowest soil carbon" />
 }
 
 export function Samples({ carbon }: { carbon: Carbon }) {
@@ -209,7 +209,7 @@ export function Samples({ carbon }: { carbon: Carbon }) {
             <canvas data-r={s.row} data-c={3} className="aspect-square w-full rounded [image-rendering:pixelated]" />
           </div>
           <figcaption className="tnum mt-1.5 text-[12px] leading-snug text-mute">
-            <b className="font-medium text-ink">{s.t_d100.toFixed(0)}</b> measured · <b className="font-medium text-ink">{s.p_d100.toFixed(0)}</b> predicted
+            <b className="font-medium text-ink">{s.t_d100.toFixed(0)}</b> target · <b className="font-medium text-ink">{s.p_d100.toFixed(0)}</b> predicted
           </figcaption>
         </figure>
       ))}
@@ -230,25 +230,24 @@ export function CarbonSection() {
     <section id="carbon" ref={nearRef} className="bg-paper">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <SectionHead title={<>Most of the carbon is where you can&apos;t see it.</>}>
-            We asked how much soil carbon sits below the surface across Canada&apos;s peatlands, and whether a model can predict it from
-            satellite imagery and terrain. We trained one, the Terraformer, and tested it only on regions it never saw.
-                      <a href="/writing/soil-carbon" className="mt-4 block w-fit text-ink underline decoration-1 underline-offset-4 hover:opacity-75">How we built the carbon model <span aria-hidden>→</span></a>
+          <SectionHead title={<>Most of the carbon is underground.</>}>
+            Our drone measures what’s above ground, but in Canada’s peatlands most of the carbon sits below the surface where satellites can’t see. We trained a model called Terraformer on Landsat imagery and terrain to predict it, and only tested it on regions it had never seen.
+                      <a href="/writing/soil-carbon" className="mt-4 block w-fit text-ink underline decoration-1 underline-offset-4 hover:opacity-75">Read how we built the carbon model <span aria-hidden>→</span></a>
           </SectionHead>
 
           <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
-            <Stat value={carbon ? carbon.summary.sites.toLocaleString() : '2,791'} label="peatland sample sites, each a 16 km square at two depths" />
-            <Stat value={carbon ? `${Math.round(carbon.deepShare * 100)}%` : '—'} label="of the top metre's soil carbon lies deeper than 30 cm" />
+            <Stat value={carbon ? carbon.summary.sites.toLocaleString() : '2,791'} label="peatland sites across Canada, each a 16 km square at two depths" />
+            <Stat value={carbon ? `${Math.round(carbon.deepShare * 100)}%` : '—'} label="of carbon in the top metre sits deeper than 30 cm" />
             <Stat value={carbon ? `${carbon.medianRatio.toFixed(1)}×` : '—'} label="median ratio of 0–100 cm to 0–30 cm stock" />
-            <Stat value={best ? `R² ${best.d100.toFixed(2)}` : '—'} label="on unseen regions, Terraformer + LightGBM average, per pixel" />
+            <Stat value={best ? `R² ${best.d100.toFixed(2)}` : '—'} label="pixel R² on unseen regions (Terraformer + LightGBM average)" />
           </div>
 
           <div className="mt-16 grid gap-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-[15px] font-medium text-ink">Every site, coloured by carbon</h3>
+                <h3 className="text-[15px] font-medium text-ink">All 2,791 sites, coloured by carbon</h3>
                 <div className="seg">
-                  {([['d100', 'Measured 0–100 cm'], ['pred', 'Predicted'], ['d30', '0–30 cm']] as [Mode, string][]).map(([k, l]) => (
+                  {([['d100', '0–100 cm map'], ['pred', 'Predicted'], ['d30', '0–30 cm map']] as [Mode, string][]).map(([k, l]) => (
                     <button key={k} aria-pressed={mode === k} onClick={() => setMode(k)}>{l}</button>
                   ))}
                 </div>
@@ -260,11 +259,11 @@ export function CarbonSection() {
                 <span>high kg C/m² (log)</span>
                 <span className="ml-3 inline-block size-2 rounded-full bg-[#b9c8d1]" /> water
               </div>
-              <Caption>&ldquo;Predicted&rdquo; shows each site&apos;s out-of-fold prediction: the model had never seen that region during training. Hover a dot to compare.</Caption>
+              <Caption>“Predicted” shows out-of-fold predictions from a model that never trained on that region. Hover any dot to compare.</Caption>
             </div>
 
             <div>
-              <h3 className="text-[15px] font-medium text-ink">Leaderboard, R² on unseen regions</h3>
+              <h3 className="text-[15px] font-medium text-ink">Model leaderboard (R² on unseen regions)</h3>
               <div className="mt-4 grid gap-2.5">
                 {runs.map((r) => {
                   const hl = r.key === 'ensemble' || r.key === 'terraformer_all_t4'
@@ -280,20 +279,20 @@ export function CarbonSection() {
                 })}
               </div>
               <Caption>
-                Pixel R², 0–100 cm, five-fold cross-validation over 3° geographic blocks. The training mean scores below zero. Spectral-only: the Terraformer gets
-                {' '}{carbon?.runs.find((r) => r.key === 'terraformer_spectral_t4')?.d100.toFixed(2)} vs LightGBM&apos;s {carbon?.runs.find((r) => r.key === 'lgbm_spectral')?.d100.toFixed(2)}, because it reads spatial pattern within each tile.
+                Pixel R² for 0–100 cm across five spatial cross-validation folds (3° blocks). Predicting the training mean scores below zero. On imagery alone, Terraformer hits
+                {' '}{carbon?.runs.find((r) => r.key === 'terraformer_spectral_t4')?.d100.toFixed(2)} vs LightGBM’s {carbon?.runs.find((r) => r.key === 'lgbm_spectral')?.d100.toFixed(2)} because it reads spatial patterns across the tile.
               </Caption>
             </div>
           </div>
 
           <div className="mt-20 grid gap-10 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)]">
             <div>
-              <h3 className="text-[15px] font-medium text-ink">Predicted vs measured</h3>
+              <h3 className="text-[15px] font-medium text-ink">Predicted vs target</h3>
               <div className="mt-4">{carbon && <Scatter carbon={carbon} />}</div>
-              <Caption>Tile means for all 2,791 sites, kg C/m², log scales. The models nail each square&apos;s overall level (rank correlation {tf?.spearman.toFixed(2)}) but miss much of the detail inside it.</Caption>
+              <Caption>Tile means for all 2,791 sites in kg C/m² (log scales). The models get each square’s overall carbon level right (rank correlation {tf?.spearman.toFixed(2)}), but miss most of the fine detail inside it.</Caption>
             </div>
             <div>
-              <h3 className="text-[15px] font-medium text-ink">What drives the predictions</h3>
+              <h3 className="text-[15px] font-medium text-ink">What the model actually uses</h3>
               <div className="mt-4 grid gap-2">
                 {carbon?.importance.map(([k, v]) => {
                   const [name, g] = FEATURE_NAMES[k] ?? [k, 'spec']
@@ -310,24 +309,23 @@ export function CarbonSection() {
                 <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.ter }} />terrain</span>
                 <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.spec }} />Landsat imagery</span>
               </div>
-              <Caption>LightGBM gain, top 12 of 19 inputs. Terrain and position carry most of the signal; imagery alone tops out around R² 0.2.</Caption>
+              <Caption>LightGBM gain for the top 12 of 19 inputs. Turns out where a site is and how the land is shaped do almost all the work. Imagery alone tops out around R² 0.2.</Caption>
             </div>
             <div className="md:col-span-2 lg:col-span-1">
-              <h3 className="text-[15px] font-medium text-ink">Held-out tiles, measured | predicted</h3>
+              <h3 className="text-[15px] font-medium text-ink">Unseen tiles, target | predicted</h3>
               <div className="mt-4">{carbon && <Samples carbon={carbon} />}</div>
-              <Caption>Six sites from regions the model never trained on, 0–100 cm. Slate is open water.</Caption>
+              <Caption>Six sites from held-out regions, 0–100 cm. Slate is open water.</Caption>
             </div>
           </div>
 
           <div className="mt-20">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h3 className="text-[15px] font-medium text-ink">All 2,791 tiles, richest first</h3>
+              <h3 className="text-[15px] font-medium text-ink">Every tile in the dataset, richest first</h3>
               <div className="text-[13px] text-mute">{carbon ? `${(carbon.summary.land_pixels / 1e6).toFixed(1)}M land pixels` : ''}</div>
             </div>
             <div className="mt-4">{carbon ? <TileWall carbon={carbon} /> : <div className="aspect-[3.3] w-full rounded-lg bg-paper-2" />}</div>
             <Caption>
-              Each square is one site&apos;s 0–100 cm carbon tile (shown downsampled; the source grid is about 250 m per pixel). Targets come from a national modelled soil-carbon map, not field cores, so the
-              Terraformer learns to reproduce that map. Units taken as kg C/m².
+              Each square is one site’s 0–100 cm carbon tile (downsampled here; source grid is ~250 m per pixel). Targets come from a 2016 national modelled soil-carbon map, not field cores, so Terraformer learns to reproduce that map. Units assumed kg C/m².
             </Caption>
           </div>
         </div>

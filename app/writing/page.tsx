@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ARTICLES } from '@/lib/articles'
 
-export const metadata = { title: 'Writing — TensorForest' }
+export const metadata = { title: 'Writing | TensorForest' }
 
 export default function Writing() {
   return (
@@ -9,7 +9,7 @@ export default function Writing() {
       <div className="mx-auto max-w-[704px] px-4 pb-32 pt-8 md:pt-10">
         <Link href="/" className="flex items-center gap-2 text-[14.5px] text-mute hover:text-ink"><span aria-hidden>←</span> Back</Link>
         <h1 className="mt-16 text-center text-[clamp(34px,5vw,44px)] font-medium tracking-[-0.035em] md:mt-20">Writing</h1>
-        <p className="mt-3 text-center text-[15px] text-mute">How we built the drone, and what the data said.</p>
+        <p className="mt-3 text-center text-[15px] text-mute">Field notes on the drone, the Oakville survey, the fire model, and the carbon dataset.</p>
         <ul className="mt-14 border-t border-line">
           {ARTICLES.map((a) => (
             <li key={a.slug} className="border-b border-line">

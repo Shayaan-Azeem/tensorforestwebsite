@@ -1,7 +1,7 @@
 import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/article/article'
 import { CompareFigure, DroneFigure } from '@/components/article/figures'
 
-export const metadata = { title: 'How the drone works — TensorForest' }
+export const metadata = { title: 'How the drone works | TensorForest' }
 
 export default function Page() {
   return (
@@ -9,118 +9,98 @@ export default function Page() {
       title="How the drone works"
       subtitle="Prototype 3, flown December 2024"
       team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
-      lead={<img src="/drones/v3.png" alt="The third TensorForest prototype" className="block aspect-[16/10] w-full bg-paper object-cover" />}
+      lead={<img src="/drones/v3.png" alt="TensorForest prototype 3 quadcopter" className="block aspect-[16/10] w-full bg-paper object-cover" />}
       overview={
         <>
-          This is the third drone we’ve built. It carries a downward LiDAR and a full-spectrum camera, and a Raspberry Pi logs everything against the
-          flight controller’s position. Here’s how it’s put together, how the parts talk to each other, and what we’d change after flying it over a forest
-          in December.
+          Prototype 3 is the third drone we built. It carries a single-point downward LiDAR and a modified full-spectrum GoPro, with a Raspberry Pi logging sensor readings against ArduPilot telemetry. Here’s how the hardware fits together, why we dropped onboard ML after crashing prototype 2, and what we’d fix next.
         </>
       }
       next={{ href: '/writing/lidar-ndvi', title: 'What the LiDAR and NDVI showed' }}
     >
       <P>
-        We want to know what’s growing on a piece of land: how green it is, how tall it stands, and where the fuel is. Satellites can tell you some of that,
-        but at tens of metres per pixel, and only on clear days. A drone flying at treetop height can see individual crowns, and it can carry a laser that
-        measures height directly.
+        UNEP projects extreme wildfires rising 14% by 2030, 30% by 2050, and 50% by 2100. Preventing them takes decent, recent data on what’s actually growing on the ground: how healthy the vegetation is, how tall the canopy stands, and where the fuel sits.
       </P>
       <P>
-        Buying a mapping drone that does both costs far more than a student team has. So we built one, three times.
+        Satellites only get you tens of metres per pixel, and only on clear days. Manual surveys are slow. High-end wildfire monitoring drones solve both, except they cost $25,000 or more, which is way outside a high school budget. So we built our own. Three times.
       </P>
 
       <H2>Three prototypes</H2>
       <P>
-        The first prototype made forest risk maps from aerial imagery and vegetation indices. It won first place at the WRO Toronto Regional in the Future
-        Innovators category and took us to nationals.
+        Prototype 1 pulled vegetation indices out of aerial imagery to build rough forest risk maps. That one worked well enough to win 1st place at the WRO Toronto Regional (Future Innovators) and get us to nationals.
       </P>
       <P>
-        The second added autonomous flight and onboard inference, so it could process data while covering bigger areas. We crashed it during testing.
+        For prototype 2, we got ambitious and added autonomous flight plus onboard inference so the drone could process data in real time over bigger areas. Then we crashed it during testing.
       </P>
       <P>
-        The third is the one on this page. We stopped trying to do inference in the air and focused on collecting good data: a camera that sees near-infrared, a
-        laser that measures height, and a log that ties both to a position.
+        Prototype 3 is the one below. We stopped trying to run models in midair and focused on just collecting good data: a camera that sees near-infrared, a laser pointed straight down, and a flight log that ties both to a GPS coordinate.
       </P>
 
-      <Figure n={1} wide caption="The third prototype, taken apart. Built from photos of the flying airframe; proportions are approximate, not CAD. Click a part to read what it does.">
+      <Figure n={1} wide caption="Prototype 3, exploded. Modelled from photos of the flying airframe, so proportions are approximate, not CAD. Click any part to see what it does.">
         <DroneFigure />
       </Figure>
 
       <H2>The airframe</H2>
       <P>
-        The frame is a prebuilt carbon-fibre kit. Stacked plates sandwich the electronics, and the long arms keep the propellers out of the camera’s view. Four
-        brushless motors drive long-range tri-blade props, which trade a little top speed for efficiency and smoother footage.
+        We didn’t reinvent the airframe. It’s a prebuilt carbon-fibre kit where stacked plates sandwich the electronics and long arms keep the props out of the camera’s view. Four brushless motors spin long-range tri-blade props, trading a bit of top speed for better efficiency and less vibration in the photos.
       </P>
       <P>
-        Power comes from a 4S LiPo strapped to the top of the frame, which keeps the belly clear for sensors. The first row of the 11 December log reads 14.14 V at
-        take-off.
+        A 4S LiPo sits strapped to the top plate so the belly stays completely clear for the camera and LiDAR. The first row of our December 11 log reads 14.14 V at takeoff.
       </P>
 
-      <H2>Two ways of seeing</H2>
-      <H3>A camera that sees near-infrared</H3>
+      <H2>Two sensors, two jobs</H2>
+      <H3>A GoPro that sees near-infrared</H3>
       <P>
-        Healthy leaves reflect a lot of near-infrared light, which is why vegetation indices like NDVI work. A normal camera has a filter that blocks it. Ours is
-        a GoPro HERO7 with a Backbone full-spectrum modification: the filter is gone, so near-infrared leaks into the sensor and every photo comes out magenta.
+        Healthy leaves bounce back a lot of near-infrared light, which is how indices like NDVI tell live foliage from dry grass. Normal cameras put an infrared-blocking filter over the sensor so photos look normal to human eyes. Ours is a GoPro HERO7 with a Backbone full-spectrum mod: the filter is gone, near-infrared floods the sensor, and every frame comes out loud magenta.
       </P>
       <P>
-        We don’t have a separate near-infrared channel, so the red channel stands in for it, and we compute NDVI as (red − blue) / (red + blue). That gives a
-        relative greenness score per pixel. It isn’t calibrated, because we didn’t fly a calibration target, so it’s useful for comparing places within a flight but
-        not for comparing against other sensors.
+        Since there’s no separate NIR band, the red channel stands in for it and we compute NDVI as (red − blue) / (red + blue). We didn’t fly a calibration card, so the score is strictly relative. It’s fine for comparing forest against field inside the same flight, not for comparing directly against a satellite or another camera.
       </P>
-      <Figure n={2} caption="One frame from the 11 December survey, as the camera saw it and as NDVI. Drag across the image.">
+      <Figure n={2} caption="One frame from the December 11 survey, raw full-spectrum on the left and relative NDVI on the right. Drag the slider.">
         <CompareFigure ids={[[219, 'Forest edge'], [253, 'Over the forest'], [123, 'Field and path']]} />
       </Figure>
 
-      <H3>A laser pointed straight down</H3>
+      <H3>One laser pointed straight down</H3>
       <P>
-        Under the frame is a LiDAR rangefinder. It doesn’t scan; it measures one distance, to whatever is directly beneath the drone. Over a field that’s the
-        ground. Over a forest it’s often the top of the canopy, so as the drone crosses from one to the other the reading jumps by the height of the trees.
+        Mounted under the belly is a single-point LiDAR rangefinder. It doesn’t scan a swath; it just measures the distance to whatever is directly underneath the drone. Over an open field, that’s the ground. Over trees, it’s usually the top of the canopy, so the range drops by the height of the trees as you cross the forest edge.
       </P>
       <P>
-        Two things make the raw readings messy. When the sensor gets no return it reports 180 m, which is an error code, not a distance; the real maximum on
-        our flights was about 37 m. And when the drone tilts, the beam hits the ground at an angle and reads long. We correct for tilt and drop readings taken at
-        steep angles.
+        Two quirks make raw readings noisy. When the sensor misses a return, it outputs 180 m, which is an error code rather than an altitude (the real max on our flights was about 37 m). And whenever the drone pitches or rolls, the laser hits the ground at an angle and reads long. We correct for tilt using the flight controller’s attitude and drop steep angles altogether.
       </P>
 
-      <H2>Knowing where each reading came from</H2>
+      <H2>Syncing the camera to the drone</H2>
       <P>
-        A measurement is only useful if you know where it was taken. The flight controller runs ArduPilot, which handles waypoint missions, attitude and
-        failsafes, and streams telemetry over MAVLink. A GPS and compass mast gives it position and heading.
+        An ArduPilot flight controller handles waypoint missions, attitude, and failsafes, streaming telemetry over MAVLink with position and heading from a GPS and compass mast.
       </P>
       <P>
-        The camera is a separate device with its own clock and its own GPS, which it writes into each photo. To pair a photo with the LiDAR reading taken at
-        the same moment, the two clocks have to agree.
+        The GoPro is completely separate, with its own clock and its own GPS written into each photo. To pair every image with the LiDAR shot fired at the same moment, the two clocks have to line up.
       </P>
       <Pair
-        a="The obvious approach was to trust the timestamps. But the GoPro’s clock isn’t synced to anything, and a second of error at flying speed is several metres on the ground."
-        b="Instead we lined up the two GPS tracks. Shifting the camera’s track until it matched the drone’s showed the camera clock was 1 s behind."
+        a="The tempting shortcut was just trusting both timestamps. Problem is, the GoPro’s clock isn’t synced to anything, and being off by even one second at flying speed puts a photo several metres in the wrong spot."
+        b="Instead we lined up the two GPS tracks against each other. Shifting the camera track until it matched the drone’s showed the GoPro clock was 1 s behind."
       />
       <P>
-        After that correction, the photo positions and the logged positions agree to a median of 4.6 m. Photos are paired with LiDAR readings within 10 s,
-        interpolating across gaps.
+        Once we shifted that second out, the camera and flight-log positions agreed to a median of 4.6 m. Each photo was then paired with the closest LiDAR reading within 10 s, interpolating across gaps.
       </P>
 
-      <H2>The logger</H2>
+      <H2>The logger (our biggest bottleneck)</H2>
       <P>
-        A Raspberry Pi sits in the stack and runs a Python script that reads MAVLink and the rangefinder and writes one row per sample: time, position, altitude,
-        attitude, battery and LiDAR range. Every map on this site is built from that log.
+        A Raspberry Pi in the stack runs a Python script called getdata.py. It reads MAVLink and the rangefinder and writes one row per sample: time, position, altitude, attitude, battery voltage, and LiDAR range. Every map on this site comes out of that file.
       </P>
       <P>
-        It’s also the weakest part of the drone. The script reads MAVLink with blocking calls, so while it waits for a message it can’t do anything else. In
-        flight it logged a sample every 4 to 9 s instead of several per second, and it paused six times between flights. The median gap between rows was 1.37 s.
+        Honestly, it’s the weakest link on the whole drone. The script uses blocking MAVLink reads, so while it waits on one packet it stops doing anything else. Instead of logging several times a second, it dropped to one row every 4 to 9 s in flight (median gap 1.37 s) and paused six times between flights.
       </P>
-      <Numbers items={[['592', 'rows in the 11 December log'], ['584', 'usable after cleaning'], ['7', 'dropped for tilt'], ['1', 'out of range (the 180 m code)']]} />
+      <Numbers items={[['592', 'total rows in the Dec 11 log'], ['584', 'usable after cleaning'], ['7', 'dropped for steep tilt'], ['1', 'out of range (180 m error code)']]} />
 
-      <H2>What we’d change</H2>
+      <H2>What we’d fix next</H2>
       <List
         items={[
-          'Make the logger non-blocking, so the LiDAR can be recorded at 10 Hz instead of every few seconds.',
-          'Record LiDAR on every flight. Some of our flights only have photos.',
-          'Fly a calibration card, so NDVI becomes an absolute number instead of a relative one.',
+          'Rewrite getdata.py to be non-blocking so the LiDAR logs at 10 Hz instead of every few seconds.',
+          'Run the LiDAR logger on every flight. A few of our test runs only came back with photos.',
+          'Fly a calibration card on the ground so NDVI becomes an absolute measurement instead of a relative one.',
         ]}
       />
       <P>
-        None of these need new hardware. The drone already collects the right things. The next step is collecting more of them, more often, and knowing exactly how
-        accurate they are.
+        None of these require buying new hardware. Prototype 3 already carries the right sensors. The next step is just logging them faster, more reliably, and with a real calibration target.
       </P>
     </Article>
   )

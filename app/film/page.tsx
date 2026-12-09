@@ -24,11 +24,11 @@ const SCENES = {
 } as const
 
 const CAPTIONS: [number, number, string][] = [
-  [0.3, 3.5, 'Oakville, Ontario. 11 December 2024.'],
-  [3.8, 5.9, 'Every frame is shot in full spectrum, then converted to NDVI.'],
-  [7.9, 9.7, '489 frames, placed by GPS.'],
-  [10.1, 12.8, 'The drone carries LiDAR and a full-spectrum camera.'],
-  [13.2, 15.2, 'The mapped fuel feeds a fire-spread model.'],
+  [0.3, 3.5, 'Oakville, Ontario. December 11, 2024.'],
+  [3.8, 5.9, 'Shot in full spectrum, then converted to NDVI.'],
+  [7.9, 9.7, '489 aerial frames, placed on the map by GPS.'],
+  [10.1, 12.8, 'Prototype 3: a modified GoPro, a downward LiDAR, and a Pi.'],
+  [13.2, 15.2, 'The mapped fuel feeds an illustrative fire-spread model.'],
 ]
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -349,7 +349,7 @@ export default function FilmPage() {
         <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', opacity: endO, color: '#eef1ec' }}>
           <div style={{ textAlign: 'center' }}>
             <div style={{ fontSize: 112, fontWeight: 500, letterSpacing: '-0.055em', lineHeight: 1 }}>TensorForest</div>
-            <div style={{ marginTop: 18, fontSize: 22, color: '#9aa39a' }}>Forests, measured from above.</div>
+            <div style={{ marginTop: 18, fontSize: 22, color: '#9aa39a' }}>Open-source drones for mapping forests.</div>
           </div>
         </div>
       </div>

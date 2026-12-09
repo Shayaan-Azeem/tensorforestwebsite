@@ -104,18 +104,18 @@ export function Hero() {
         <div className="gutter pt-28 md:pt-32">
           <div className="shell grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end">
             <h1 className="text-[clamp(44px,7.4vw,112px)] font-medium leading-[0.9] tracking-[-0.05em] text-balance">
-              Forests, measured from above.
+              Drones that map forests.
             </h1>
             <div>
               <p className="max-w-[46ch] text-[16.5px] leading-relaxed text-night-mute">
-                We're a three-person team in Oakville, Ontario. We build drones that carry LiDAR and a full-spectrum camera, fly them over local forest, and turn the data into vegetation, fuel and carbon maps.
+                High-end wildfire drones cost $25,000+. So we started building our own in high school in Oakville: a modified GoPro, a downward LiDAR and a Raspberry Pi on a carbon quad. Prototype two crashed. Prototype three flew over local forest and came back with the data behind every map on this page.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <a href="#drone" className="rounded-full bg-night-ink px-5 py-2.5 text-[14px] font-medium text-night transition-opacity hover:opacity-85">
                   See the drone
                 </a>
                 <a href="#survey" className="rounded-full border border-night-line px-5 py-2.5 text-[14px] text-night-ink transition-colors hover:border-night-mute">
-                  See the data
+                  Look at the data
                 </a>
               </div>
             </div>

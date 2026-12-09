@@ -1,136 +1,114 @@
 import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/article/article'
 import { CompareFigure, NdviHistogram, ReliefStrip, TerrainFigure, TracksFigure } from '@/components/article/figures'
 
-export const metadata = { title: 'What the LiDAR and NDVI showed — TensorForest' }
+export const metadata = { title: 'What the LiDAR and NDVI showed | TensorForest' }
 
 export default function Page() {
   return (
     <Article
       title="What the LiDAR and NDVI showed"
-      subtitle="Survey flown 11 December 2024, Oakville"
+      subtitle="Oakville survey, December 11, 2024"
       team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
-      lead={<img src="/survey/frame_219_raw.jpg" alt="A full-spectrum aerial frame of the forest edge and a trail junction" className="block aspect-[16/10] w-full object-cover" />}
+      lead={<img src="/survey/frame_219_raw.jpg" alt="Full-spectrum aerial frame over the Oakville forest edge and trail junction" className="block aspect-[16/10] w-full object-cover" />}
       overview={
         <>
-          In December we flew our drone five times over a forest block in Oakville and the open field beside it. This is what came back: 973 photos and 592
-          LiDAR readings, how much of it survived cleaning, and what it says about the forest.
+          On December 11, 2024 we flew prototype 3 five times over an Oakville forest block and the open field next to it. We came back with 973 photos and 592 LiDAR rows. Half the work was throwing away garbage frames, and the other half was checking whether the signal left over was actually real.
         </>
       }
-      next={{ href: '/writing/fire', title: 'From vegetation map to fire model' }}
+      next={{ href: '/writing/fire', title: 'From fuel map to fire model' }}
     >
       <P>
-        The question was simple: can a cheap drone tell a forest from a field, and measure how tall the forest is? The answer turned out to be yes, with a lot
-        of caveats. Most of the work was figuring out which data to trust.
+        We wanted a straight answer to a basic question: can a student-built drone with a modded GoPro and a single-point laser actually separate a forest from a field and measure how tall the trees are? Yes, with several caveats. Most of the work wasn’t flying; it was figuring out which rows in the dataset we could trust.
       </P>
 
-      <H2>The flights</H2>
+      <H2>Five flights, one control</H2>
       <P>
-        We flew three flights over the forest and two over the field: Old Forest, Forest 1, Forest 2, Field 1 and Field 2. The field flights matter as much as the
-        forest ones. Because there’s nothing tall in the field, they tell us what the sensors read when there’s nothing to find.
+        We ran three flights over trees (Old Forest, Forest 1, Forest 2) and two over the flat field next door (Field 1, Field 2). Flying the empty field mattered just as much as flying the woods. Because there’s nothing tall out there, the field flights show what our sensors output when the true answer is zero.
       </P>
-      <Figure n={1} wide caption="Every logged LiDAR sample, coloured by flight, over the photo mosaic. The logger only recorded a sample every few seconds, which is why the tracks are sparse.">
+      <Figure n={1} wide caption="Every logged LiDAR sample, coloured by flight, laid over the photo mosaic. Blocking reads in the Pi logger left several-second gaps between points.">
         <TracksFigure />
       </Figure>
 
-      <H2>What survived cleaning</H2>
+      <H2>Throwing away half the photos</H2>
       <P>
-        The camera shot a frame every one to three seconds from the moment it was switched on, so a lot of the 973 photos are of the ground before take-off and after landing.
-        We sorted them by sharpness and by whether the drone was airborne.
+        The GoPro snapped a frame every 1 to 3 seconds from the moment we powered it on, which meant hundreds of photos were just extreme close-ups of grass while the drone sat waiting on the ground. We filtered everything by image sharpness and airborne status.
       </P>
-      <Numbers items={[['489', 'aerial frames paired with a LiDAR reading'], ['435', 'blurry close-ups of the ground'], ['38', 'sharp, but taken on the ground'], ['11', 'airborne, but the logger was paused']]} />
+      <Numbers items={[['489', 'aerial frames paired with LiDAR'], ['435', 'blurry grass close-ups'], ['38', 'sharp, still on the ground'], ['11', 'airborne while the logger paused']]} />
       <P>
-        Sharpness did most of the work. Real aerial frames scored around 25 and up on our measure; close-ups of grass in the camera’s face scored below 15. Of the
-        592 log rows, 584 were usable. Seven were dropped because the drone was tilted too far for the LiDAR reading to mean anything, and one held the
-        rangefinder’s 180 m error code.
+        Sharpness separated the junk cleanly: real aerial frames scored around 25 and up, while lens-in-the-grass shots sat below 15. On the logger side, 584 of 592 rows survived. Seven were thrown out because the drone was tilted too steeply for a reliable range reading, and one was the sensor’s 180 m error code.
       </P>
-      <H3>Matching photos to readings</H3>
       <P>
-        The camera and the logger keep separate clocks. Lining up their GPS tracks showed the camera was 1 s behind; after shifting it, photo and log positions
-        agree to a median of 4.6 m. Each photo was then paired with the LiDAR reading closest in time, within 10 s.
+        Because the GoPro and the Pi don’t share a clock, we lined up their GPS tracks and found the camera was 1 s behind. Shifting it brought photo and log positions to 4.6 m median agreement, and each surviving aerial frame was paired to the nearest LiDAR sample within 10 s.
       </P>
 
-      <H2>NDVI</H2>
+      <H2>Checking the NDVI</H2>
       <P>
-        Our camera has had its infrared filter removed, so the red channel picks up near-infrared light, which healthy leaves reflect strongly. We compute NDVI
-        as (red − blue) / (red + blue). With no calibration target in the scene it’s a relative number: good for comparing one part of the survey with another,
-        not for comparing with a satellite.
+        With the IR filter stripped out of the GoPro, healthy vegetation floods the red channel. We compute relative NDVI as (red − blue) / (red + blue). Without a calibration card on the ground, these numbers only work for comparing patches inside the same survey, not against satellite bands.
       </P>
-      <Figure n={2} caption="The same frame as the camera saw it and as NDVI. Drag across the image to compare.">
+      <Figure n={2} caption="Full-spectrum frame vs relative NDVI. Drag across to compare.">
         <CompareFigure ids={[[253, 'Over the forest'], [219, 'Forest edge'], [123, 'Field and path'], [397, 'Open field']]} />
       </Figure>
 
-      <H3>Can we trust JPEGs?</H3>
+      <H3>Do JPEGs ruin the ratio?</H3>
       <Pair
-        a="The camera saves JPEGs, which go through tone curves and colour processing. NDVI is a ratio, so any processing that treats red and blue differently could bend it."
-        b="So we also shot RAW files and converted them with GoPro’s open-source gpr tool. Across 102 frames, JPEG NDVI and RAW NDVI correlate at r = 0.991."
+        a="GoPro JPEGs run through tone curves and colour tweaks. Because NDVI is a ratio, any processing that pushes red and blue differently could warp the result."
+        b="We shot RAW alongside JPEG and unpacked 102 frames with GoPro’s open-source gpr tool. JPEG NDVI and linear RAW NDVI correlated at r = 0.991."
       />
       <P>
-        That was good news: for this camera, the JPEGs are fine.
+        That settled it: for this camera, the JPEGs are totally usable.
       </P>
 
-      <H3>Forest against field</H3>
+      <H3>Forest vs field</H3>
       <P>
-        Forest frames scored a median NDVI of 0.385; field frames scored 0.231. That’s about 1.7 times greener, which makes sense in December, when the field grass
-        is dormant and frosted. By flight, the forest medians were 0.326, 0.472 and 0.454, and the
-        field medians were 0.252 and 0.225.
+        Forest frames hit a median NDVI of 0.385 versus 0.231 over the field, about 1.7× higher. That tracks with December weather in Ontario, where field grass is dormant and frosted. Broken down by flight, the three forest runs came in at 0.326, 0.472, and 0.454; the two field runs landed at 0.252 and 0.225.
       </P>
-      <Figure n={3} caption="NDVI of every paired frame. The two groups overlap, but the forest sits clearly higher.">
+      <Figure n={3} caption="NDVI distribution across all 489 paired frames. There’s overlap at the edges, but the forest sits clearly higher.">
         <NdviHistogram />
       </Figure>
 
-      <H3>The paths that looked alive</H3>
+      <H3>Why paved trails looked alive</H3>
       <P>
-        One result looked like a bug. Paved trails scored higher than the dormant field. We checked the RAW files and the trails still read high, so it isn’t
-        processing. Dark pixels skew a ratio like NDVI, and NDVI in our frames tracks brightness closely (r = −0.85).
+        One result immediately looked broken: paved trails scored higher NDVI than the dormant grass next to them. We assumed it was a JPEG artifact, checked the RAW files, and saw the exact same thing. It’s real physics. Dark pixels skew a ratio like (red − blue) / (red + blue), and across our dataset NDVI tracks brightness strongly (r = −0.85).
       </P>
       <P>
-        We tried masking dark pixels and shadows, but path pixels and canopy pixels turned out to have almost identical values, so the mask threw away forest
-        along with pavement. We dropped it. It’s a real limit of a single modified camera, and the reason we want a proper calibration target on the next flight.
+        We tried masking out dark pixels and shadows to clean it up, then had to scrap the mask. Path pixels and canopy pixels turned out to have almost identical values, so the filter deleted real trees right alongside the pavement. It’s a hard limit of an uncalibrated single-camera mod, and the main reason we want a calibration card on future flights.
       </P>
 
-      <H2>Canopy height from one laser</H2>
+      <H2>Canopy height from a single laser</H2>
       <P>
-        The LiDAR measures the distance to whatever is under the drone. To turn that into tree height you need to know where the ground is, and we couldn’t use GPS
-        altitude for that: it was too noisy.
+        The LiDAR gives distance to whatever is below the drone, not height above the ground. To get tree height you need a ground reference, and GPS altitude was way too noisy to use.
       </P>
       <Pair
-        a="Our first metric compared each reading with the drone’s altitude. It was fooled every time the drone climbed or descended."
-        b="What worked was relative: height above a moving 60-second lower envelope of the readings. The ground is the lowest thing you’ve seen recently."
+        a="Our first try subtracted range from the drone’s logged altitude. Every time the drone climbed or dipped, the fake canopy height jumped with it."
+        b="What actually worked was a relative baseline: height above a moving 60-second lower envelope of returns. Basically, treat the lowest surface seen recently as ground."
       />
       <P>
-        The field flights set the noise floor. Over the field this measure still wandered up to 6.49 m, so anything below that tells us nothing. Only the
-        forest flights cleared it: 18 forest samples rose above the floor, and the tallest reached 14.75 m on Forest Flight 1. Across all paired frames, NDVI and
-        canopy relief correlate at r = 0.42: greener places tend to be taller.
+        Here’s where the field flights paid off. Even over flat grass, our canopy-relief metric wandered up to 6.49 m, setting a hard noise floor. Anything below 6.49 m is indistinguishable from drift. Only forest flights cleared it: 18 forest samples rose above the floor, peaking at 14.75 m on Forest Flight 1. Across all paired frames, NDVI and canopy relief correlated at r = 0.42, so taller spots generally read greener too.
       </P>
-      <Figure n={4} caption="Canopy relief for every LiDAR sample, in the order they were logged. Grey bars are within the noise floor set by the field flights.">
+      <Figure n={4} caption="Canopy relief for every LiDAR sample in log order. Grey bars sit under the 6.49 m noise floor measured over the field.">
         <ReliefStrip />
       </Figure>
 
-      <H2>Three layers of one forest</H2>
+      <H2>Stacking the three layers</H2>
       <P>
-        Putting it together, we placed every paired photo on the ground from its GPS position and heading, using the GoPro’s roughly 86° × 68° field of view.
-        Simple averaging of overlapping photos blurred everything, so each ground cell takes its pixel from the photo whose centre was closest. The canopy layer
-        interpolates the LiDAR relief between flight lines.
+        To build the map below, we projected every paired photo onto the ground from its GPS coordinate, heading, and the GoPro’s roughly 86° × 68° field of view. Blending overlapping frames turned everything to mush, so we switched to nadir-priority compositing: each ground cell takes its pixel from whichever photo’s centre was closest. The top layer interpolates LiDAR canopy relief between flight lines.
       </P>
-      <Figure n={5} wide caption="The full-spectrum mosaic, the NDVI mosaic and the LiDAR canopy relief, stacked. Drag to turn it. The tracks and vertical lines are the drone’s path and its LiDAR pulses.">
+      <Figure n={5} wide caption="Full-spectrum mosaic, relative NDVI, and LiDAR canopy relief stacked in 3D. Drag to rotate. White lines are flight tracks; blue drops are LiDAR pulses.">
         <TerrainFigure />
       </Figure>
       <P>
-        This map is rough. Placing photos from GPS alone leaves seams of around 5 m, and some areas are clearly misaligned. It’s good enough to see that the
-        forest is greener and taller than the field. It isn’t good enough to measure a single tree.
+        To be blunt, the mosaic is rough. Placing frames from GPS and heading alone leaves seams around 5 m wide, and parts of it are visibly misaligned. It’s good enough to prove the forest is greener and taller than the field. It’s not good enough to measure a single tree.
       </P>
 
-      <H2>What’s next</H2>
+      <H2>Next up</H2>
       <P>
-        We’re rebuilding the maps with proper photogrammetry in OpenDroneMap, which matches features between overlapping photos instead of trusting GPS. That
-        work covers three sites: this one, a LiDAR test flight over a soccer field the day before, and a ravine forest about 3 km east flown three days later.
-        The ravine is the hard one: only 125 of 205 photos aligned over the leafless canopy.
+        We’re rebuilding the orthomosaics properly in OpenDroneMap, which stitches overlapping photos by matching visual features instead of trusting raw GPS. That covers three Oakville sites: a December 10 LiDAR test over a soccer field, this December 11 survey, and a ravine forest about 3 km east flown on December 14. The ravine is the tricky one: only 125 of 205 photos aligned over the bare December canopy.
       </P>
       <List
         items={[
-          'Fly a calibration card, so NDVI becomes absolute.',
-          'Make the logger non-blocking, so LiDAR is recorded at 10 Hz.',
-          'Record LiDAR on every flight.',
+          'Fly a calibration card so NDVI stops being relative.',
+          'Make the Raspberry Pi logger non-blocking to hit 10 Hz LiDAR.',
+          'Keep the LiDAR logging on every single flight.',
         ]}
       />
     </Article>

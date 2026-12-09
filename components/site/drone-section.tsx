@@ -47,10 +47,9 @@ export function DroneSection() {
     <section id="drone" className="relative overflow-hidden bg-night text-night-ink">
       <div className="gutter pt-24 md:pt-32">
         <div className="shell">
-          <SectionHead dark title={<>One airframe, three sensors.</>}>
-            Our third prototype is a carbon quad with a downward LiDAR, a full-spectrum camera and a GPS mast. A Raspberry Pi logs every reading
-            against the ArduPilot flight log. Click a part to read what it does.
-                      <a href="/writing/drone" className="mt-4 block w-fit text-night-ink underline decoration-1 underline-offset-4 hover:opacity-75">How the drone works <span aria-hidden>→</span></a>
+          <SectionHead dark title={<>Prototype 3, piece by piece.</>}>
+            After crashing v2, we stopped trying to run models in the air and just built a solid data collector. It’s a prebuilt carbon quad with a downward LiDAR, a full-spectrum GoPro, a GPS mast, and a Raspberry Pi logging everything against ArduPilot. Click any part to see what it does.
+                      <a href="/writing/drone" className="mt-4 block w-fit text-night-ink underline decoration-1 underline-offset-4 hover:opacity-75">Read how the drone works <span aria-hidden>→</span></a>
           </SectionHead>
         </div>
       </div>
@@ -68,14 +67,14 @@ export function DroneSection() {
                 running={inView}
               />
             )}
-            <div className="pointer-events-none absolute right-4 top-4 hidden text-[13px] text-night-mute sm:block">Drag to turn it</div>
+            <div className="pointer-events-none absolute right-4 top-4 hidden text-[13px] text-night-mute sm:block">Drag to rotate</div>
             <div className="on-night absolute inset-x-4 bottom-4 flex flex-wrap items-center gap-3">
               <div className="seg">
                 <button aria-pressed={amount < 0.5} onClick={() => { setTouched(true); animateTo(explode, setAmount, 0) }}>Assembled</button>
                 <button aria-pressed={amount >= 0.5} onClick={() => { setTouched(true); animateTo(explode, setAmount, 1) }}>Exploded</button>
               </div>
               <input
-                type="range" min={0} max={100} value={Math.round(amount * 100)} aria-label="Explode the drone"
+                type="range" min={0} max={100} value={Math.round(amount * 100)} aria-label="Explode the drone model"
                 onChange={(e) => { setTouched(true); explode.current = +e.target.value / 100; setAmount(+e.target.value / 100) }}
                 className="h-1 w-40 cursor-pointer accent-[#5ad1ff]"
               />
@@ -104,7 +103,7 @@ export function DroneSection() {
               ))}
             </ol>
             <Caption dark>
-              Built from photos of the flying airframe; proportions are approximate, not CAD. Figures quoted are from the 11 December 2024 flight log.
+              Modelled from photos of the flying airframe, so proportions are approximate, not CAD. All numbers come from the December 11, 2024 flight log.
             </Caption>
           </div>
         </div>

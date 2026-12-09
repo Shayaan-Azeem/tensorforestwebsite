@@ -32,7 +32,7 @@ export function Film() {
         playsInline
         preload="metadata"
         controls={still}
-        aria-label="Short film: aerial frames from our December 2024 survey, converted to NDVI, placed by GPS into a map; the drone taken apart; and a fire-spread model run on the mapped fuel."
+        aria-label="Short clip built from our December 2024 Oakville survey: aerial frames converted to NDVI and placed by GPS, an exploded view of prototype 3, and an illustrative fire-spread simulation running on the mapped fuel."
       >
         <source src="/film/tensorforest.mp4" type="video/mp4" />
         <source src="/film/tensorforest.webm" type="video/webm" />

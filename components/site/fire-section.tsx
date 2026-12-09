@@ -7,8 +7,8 @@ import { Caption, SectionHead } from './primitives'
 type Fuel = { w: number; h: number; cls: string }
 // spread probability per tick and burn duration (ticks) by fuel class: 1 = dormant grass, 2 = forest
 const FUEL = {
-  1: { p: 0.58, burn: 4, name: 'Dormant grass', note: 'fine fuel: ignites easily, front races, burns out fast', color: [227, 194, 90] },
-  2: { p: 0.3, burn: 13, name: 'Forest stand', note: 'heavy fuel: slower front, burns longer and hotter', color: [47, 138, 76] },
+  1: { p: 0.58, burn: 4, name: 'Dormant grass', note: 'Fine fuel: catches fast, front sprints, burns out quickly.', color: [227, 194, 90] },
+  2: { p: 0.3, burn: 13, name: 'Forest stand', note: 'Heavy fuel: slower front, holds heat way longer.', color: [47, 138, 76] },
 } as const
 const DIRS: [string, number][] = [['N', -90], ['E', 0], ['S', 90], ['W', 180]]
 
@@ -188,9 +188,9 @@ export function FireSection({ bare = false }: { bare?: boolean } = {}) {
                 onPointerDown={onPointer}
                 className="block w-full cursor-crosshair"
                 style={{ aspectRatio: fuel ? `${fuel.w} / ${fuel.h}` : '1 / 1', touchAction: 'manipulation' }}
-                aria-label="Fire spread simulation. Click or tap to start a fire."
+                aria-label="Illustrative fire-spread simulation. Click or tap anywhere on the map to start a fire."
               />
-              <div className="pointer-events-none absolute left-4 top-4 text-[13px] text-night-mute">Click the map to start a fire</div>
+              <div className="pointer-events-none absolute left-4 top-4 text-[13px] text-night-mute">Click anywhere to light a fire</div>
               <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center rounded-full border border-night-line bg-night">
                 <div className="h-6 w-0.5 origin-center rounded bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
                   <div className="-ml-[3.5px] size-0 border-x-[4.5px] border-b-[7px] border-x-transparent border-b-ember" />
@@ -237,8 +237,8 @@ export function FireSection({ bare = false }: { bare?: boolean } = {}) {
                 })}
               </div>
               <Caption dark>
-                Illustrative cellular-automaton model, not a forecast. Fuel classes come from which flights covered each spot (forest vs field) on the
-                {' '}{cell ? `${cell.toFixed(1)} m` : ''} grid; spread rates are textbook-style relative values, not calibrated to Oakville.
+                Illustrative cellular automaton, not a forecast and not calibrated to Oakville. Fuel classes on this
+                {' '}{cell ? `${cell.toFixed(1)} m` : ''} grid come from which flights covered each spot (forest vs field). Spread parameters are made-up relative values.
               </Caption>
             </div>
           </div>
@@ -250,10 +250,9 @@ export function FireSection({ bare = false }: { bare?: boolean } = {}) {
     <section id="fire" className="bg-night text-night-ink">
       <div className="gutter py-24 md:py-32">
         <div className="shell">
-          <SectionHead dark title={<>Where a fire would run, and where it would dig in.</>}>
-            Each surveyed patch becomes a fuel class: the dormant field grass or the forest stand. Light a fire anywhere on the map and change the wind. Grass carries
-            a fast, thin front; the forest burns slower but holds heat far longer.
-                      <a href="/writing/fire" className="mt-4 block w-fit text-night-ink underline decoration-1 underline-offset-4 hover:opacity-75">How the fire model works <span aria-hidden>→</span></a>
+          <SectionHead dark title={<>Where a fire runs, and where it sits.</>}>
+            To show what a fuel map is actually for, we built an illustrative, uncalibrated fire-spread model on top of our Oakville survey. Click anywhere to start a fire and mess with the wind. Grass carries a fast, thin front; the forest slows it down but stays hot much longer.
+                      <a href="/writing/fire" className="mt-4 block w-fit text-night-ink underline decoration-1 underline-offset-4 hover:opacity-75">Read how the fire model works <span aria-hidden>→</span></a>
           </SectionHead>
 
           {lab}

@@ -1,139 +1,120 @@
 import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/article/article'
 import { ImportanceFigure, LeaderboardFigure, MapFigure, SamplesFigure, ScatterFigure, TileWallFigure } from '@/components/article/figures'
 
-export const metadata = { title: 'Predicting peatland carbon from space — TensorForest' }
+export const metadata = { title: 'Predicting peatland carbon from space | TensorForest' }
 
 export default function Page() {
   return (
     <Article
       title="Predicting peatland carbon from space"
-      subtitle="2,791 sites across Canada"
+      subtitle="Terraformer · 2,791 sites across Canada"
       team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
       lead={<TileWallFigure />}
       overview={
         <>
-          Peatlands store a lot of carbon, most of it underground where no satellite can see. We built a model, the Terraformer, that predicts soil carbon at
-          two depths from satellite imagery and terrain, and tested it only on parts of Canada it had never seen. This is how we built it and what it can and
-          can’t do.
+          Peatlands lock away massive amounts of carbon underground, where satellites can’t see directly. We built a model called Terraformer to predict soil carbon at two depths across Canada from Landsat imagery and terrain, and only tested it on regions it had never seen. Here’s what worked, what surprised us, and the bugs we ran into along the way.
         </>
       }
     >
       <P>
-        Our drone measures what’s above the ground. A lot of a landscape’s carbon is below it, and in peatlands most of it is. We wanted to know how well you can
-        estimate that from data that covers the whole country, starting with Landsat imagery and elevation.
+        Our drone measures trees above the surface. In peatlands, most of the carbon is underground. We wanted to see how well a model can estimate those below-ground stocks across the whole country using public satellite imagery and elevation data.
       </P>
 
-      <H2>The atlas</H2>
+      <H2>Building the peatland atlas</H2>
       <P>
-        We laid a 25 km grid over a map of Canada’s peatlands, which gave 5,589 candidate points in 70 strata, and kept about half of each stratum: 2,791 sites.
-        Each site is a 16 km square, 64 × 64 pixels at about 250 m per pixel, with a soil-carbon stock at two depths, 0–30 cm and 0–100 cm.
+        We laid a 25 km grid over a Canadian peatland map, which produced 5,589 candidate points split across 70 strata, and kept roughly half of each stratum: 2,791 sites in total. Every site is a 16 km square (64 × 64 pixels at ~250 m per pixel) with target soil-carbon stocks at two depths: 0–30 cm and 0–100 cm.
       </P>
-      <Numbers items={[['2,791', 'peatland sites, 16 km square each'], ['10.1M', 'land pixels'], ['65%', 'of the top metre’s carbon lies below 30 cm'], ['2.6×', 'median ratio of 0–100 cm to 0–30 cm stock']]} />
+      <Numbers items={[['2,791', 'peatland sites, 16 km square each'], ['10.1M', 'land pixels total'], ['65%', 'of top-metre carbon sits below 30 cm'], ['2.6×', 'median ratio of 0–100 cm to 0–30 cm']]} />
       <P>
-        The first thing the atlas shows is how much is hidden. Across all sites, 65% of the carbon in the top metre sits deeper than 30 cm. The richest areas
-        are northern Manitoba near 53°N, with a median of 59 kg C/m², and the lower Mackenzie valley near 66–67°N, with a median of 88.
+        Right away, the numbers show how much sits below the surface. Across all 2,791 sites, 65% of the carbon in the top metre lies deeper than 30 cm (the exact median 0–100 to 0–30 cm ratio is 2.62). The densest regions are northern Manitoba near 53°N (median 59 kg C/m²) and the lower Mackenzie valley near 66–67°N (median 88 kg C/m²).
       </P>
-      <Figure n={1} wide caption="Every site, coloured by carbon on a log scale. Switch between the two depths and the model’s prediction. Hover a site to compare.">
+      <Figure n={1} wide caption="All 2,791 sites coloured by carbon on a log scale. Switch between the two target depths and Terraformer’s out-of-fold predictions. Hover any dot to compare.">
         <MapFigure />
       </Figure>
-      <H3>A caveat about the labels</H3>
+      <H3>What the labels actually are</H3>
       <P>
-        These carbon values come from a national modelled soil-carbon map, not from soil cores. So our model learns to reproduce that map, not the ground truth
-        beneath it. The units aren’t stated in the source data; we take them as kg C/m². Water is stored as zero, so we leave zeros out of every average; six
-        tiles are entirely water.
+        Important caveat: our labels come from a 2016 national modelled soil-carbon map, not from physical soil cores. That means Terraformer is learning to reproduce an existing modelled map, not lab-measured ground truth. Units aren’t explicitly stated in the source files, so we treat them as kg C/m². Water is stored as zero and excluded from averages (six tiles are 100% water).
       </P>
 
-      <H2>The inputs</H2>
+      <H2>Satellite and terrain inputs</H2>
       <P>
-        The plan was to pull Landsat 8 from Google Earth Engine. Earth Engine wasn’t available to us, so we used Microsoft’s Planetary Computer instead.
+        We originally planned to pull Landsat 8 scenes through Google Earth Engine, but Earth Engine wasn’t available to us, so we switched to Microsoft’s Planetary Computer instead.
       </P>
       <P>
-        For each site we took up to four of the least cloudy Landsat 8 scenes from mid-June to mid-September, 2015 to 2018, masked clouds, shadow and snow, and
-        took the median. 2,784 of the 2,791 sites got four scenes, and 84% of pixels were clear.
+        For each site we grabbed up to four of the least-cloudy Landsat 8 C2 L2 summer scenes (mid-June to mid-September, 2015–2018), masked out clouds, shadow, and snow, and took the per-pixel median. Of the 2,791 sites, 2,784 got all four scenes and 84% of pixels came out clear.
       </P>
       <P>
-        That gives 19 input channels: seven reflectance bands, four indices (NDVI, NDWI, NDMI and NBR), surface temperature, elevation from the 30 m Copernicus
-        model, slope, local relief, and latitude and longitude.
+        Stacking everything gives 19 input channels: seven Landsat reflectance bands, four spectral indices (NDVI, NDWI, NDMI, NBR), surface temperature, Copernicus 30 m elevation, slope, local relief, plus latitude and longitude.
       </P>
 
-      <H2>The model</H2>
+      <H2>Architecture and spatial validation</H2>
       <P>
-        The Terraformer is a U-Net, a standard image-to-image network, with four levels from 32 to 256 channels. At the bottom, where the tile is compressed to
-        an 8 × 8 grid, four transformer layers let every part of the tile look at every other part. It has about 5.2 million parameters.
+        Terraformer is a four-level U-Net (32 to 256 channels) with four transformer layers bolted onto the 8 × 8 bottleneck so every part of a tile can attend to every other part. All told it’s about 5.2 million parameters.
       </P>
       <Pair
-        a="Predicting each depth separately could give a deep stock smaller than the shallow one, which is impossible: the top metre includes the top 30 cm."
-        b="So the model predicts the 0–30 cm stock and then a positive increment on top of it for 0–100 cm. The deeper number can’t come out smaller."
+        a="Predicting 0–30 cm and 0–100 cm separately lets a model output less carbon in the top metre than in the top 30 cm, which is physically impossible."
+        b="Instead, Terraformer predicts 0–30 cm first and then predicts a strictly positive increment on top for 0–100 cm. Deep stock can never come out smaller than shallow."
       />
-      <H3>Testing on places it has never seen</H3>
+      <H3>No cheating with nearby tiles</H3>
       <P>
-        Neighbouring sites look alike. If you test a model on sites next to the ones it trained on, it can score well just by remembering the region. So we
-        cut Canada into 3° × 3° blocks, 154 of them, and split the blocks into five folds. Each model is trained on four folds and tested on the fifth, which is
-        always somewhere it has never been.
+        Neighbouring peatlands look almost identical. If you split tiles randomly into train and test sets, a model can score high just by memorizing nearby regions. To block that, we divided Canada into 154 blocks of 3° × 3° and ran five-fold cross-validation across blocks. Every validation score comes from regions the model never trained on.
       </P>
       <P>
-        Training uses a smooth L1 loss on the log of the stock, over land pixels only, for 50 epochs, with flips and rotations as augmentation. A five-fold run
-        took about 18 minutes on a Colab L4 GPU.
+        We trained with AdamW and a smooth L1 loss on log carbon stock (land pixels only) for 50 epochs, using random flips and rotations. One five-fold run took about 18 minutes on a Colab L4 GPU.
       </P>
 
       <H2>Results</H2>
       <P>
-        We compared the Terraformer with a plain U-Net and with LightGBM, a gradient-boosted tree model that sees each pixel independently, and with simply
-        predicting the training average.
+        We benchmarked Terraformer against a plain U-Net, a per-pixel LightGBM model, and a baseline that just predicts the training average (which scores R² −0.125).
       </P>
-      <Figure n={2} caption="R² on unseen regions, five-fold cross-validation over 3° blocks. Pixel R² at each depth, and R² of each tile’s mean. Predicting the training average scores below zero.">
+      <Figure n={2} caption="Pixel and tile-mean R² on held-out 3° blocks (five-fold cross-validation). Predicting the training mean scores below zero.">
         <LeaderboardFigure />
       </Figure>
       <P>
-        The best result came from averaging the Terraformer and LightGBM: R² 0.62 per pixel for the top metre, 0.70 for tile means, and a rank correlation of 0.88
-        between predicted and actual tile means. Scores varied from 0.45 to 0.64 between folds, depending on which part of the country was held out.
+        Averaging Terraformer and LightGBM came out on top: pixel R² of 0.62 for 0–100 cm, tile-mean R² of 0.70, and a rank correlation of 0.88. Solo scores were close behind: Terraformer at 0.60, plain U-Net at 0.59, and LightGBM at 0.585. Across individual folds, scores ranged from 0.45 to 0.64 depending on which part of Canada was held out.
       </P>
-      <Figure n={3} caption="Predicted against measured tile-mean carbon for all 2,791 sites, each predicted by a model that never saw its region. Log scales.">
+      <Figure n={3} caption="Predicted vs target tile-mean carbon across all 2,791 sites, using only out-of-fold predictions. Log scales.">
         <ScatterFigure />
       </Figure>
 
-      <H3>What actually drives the predictions</H3>
+      <H3>Location and terrain do most of the work</H3>
       <P>
-        Imagery alone is weak. With only the Landsat channels, LightGBM scores 0.07 and the Terraformer 0.20. Add terrain and both reach about 0.31. Add
-        latitude and longitude and they jump to about 0.6. Most of the skill comes from where a site is and how the land is shaped, not from what it looks like.
+        Running ablations gave a pretty humbling answer. On Landsat imagery alone, LightGBM scores 0.07 and Terraformer hits 0.20. Add terrain and both jump to around 0.31. Add latitude and longitude and they land near 0.60. In other words, where a peatland sits and how the land is shaped carry far more signal than what it looks like from space.
       </P>
-      <Figure n={4} caption="LightGBM feature importance (gain), top 12 of 19 inputs.">
+      <Figure n={4} caption="LightGBM feature importance by gain, top 12 of 19 channels.">
         <ImportanceFigure />
       </Figure>
       <P>
-        The one place the transformer earns its keep is with imagery alone: 0.20 against LightGBM’s 0.07, because it reads spatial patterns across the tile rather
-        than one pixel at a time. With all inputs, it adds only about 0.015 over the plain U-Net.
+        The one regime where the transformer clearly beats trees is spectral-only (0.20 vs 0.07), because it can read spatial patterns across the whole 16 km square instead of staring at one pixel at a time. Once you hand both models terrain and coordinates, the transformer adds only about 0.015 R² over a plain U-Net.
       </P>
 
-      <H3>Right level, wrong detail</H3>
+      <H3>Good on tile averages, blurry inside</H3>
       <P>
-        The models get each tile’s overall level right but explain only about 10% of the variation inside a tile. In the held-out examples below, the predicted
-        tiles have the right brightness but much less structure than the real ones.
+        Both models nail a tile’s general carbon level, but within-tile R² sits around 0.10. Look at the held-out pairs below: the predictions match the overall tone of each square, while smoothing away most of the fine structure inside it.
       </P>
-      <Figure n={5} caption="Six held-out sites, 0–100 cm. Each pair is measured on the left, predicted on the right. Slate is open water.">
+      <Figure n={5} caption="Six held-out sites, 0–100 cm. Target map on the left, Terraformer prediction on the right. Slate is open water.">
         <SamplesFigure />
       </Figure>
 
-      <H2>Things that went wrong</H2>
+      <H2>Bugs we hit</H2>
       <List
         items={[
-          <>One fold first scored R² −1.02 because a few pixels got runaway predictions. Clamping outputs just above the largest value seen in that fold’s training data fixed it.</>,
-          <>Fetching imagery was slow until we stopped listing storage directories and repeating catalog queries, which made it about six times faster.</>,
-          <>In the original Earth Engine script, date filters silently dropped the last day of each window, sorting by NDVI did nothing, and Landsat’s scale and offset weren’t applied before computing indices. We fixed all three.</>,
+          <>One validation fold originally crashed to R² −1.02 because a handful of pixels produced runaway predictions. Clamping outputs just above the fold’s training maximum fixed it immediately.</>,
+          <>Pulling imagery was painfully slow until we stopped listing storage directories and repeating catalog queries, which sped fetches up by about 6×.</>,
+          <>Our original Earth Engine script had three quiet bugs: date filters dropped the last day of each window, sorting by NDVI wasn’t actually doing anything, and Landsat’s scale and offset weren’t applied before computing indices. Fixed all three.</>,
         ]}
       />
 
-      <H2>What we haven’t checked</H2>
+      <H2>What we haven’t checked yet</H2>
       <P>
-        We didn’t tune hyperparameters, and every model was trained once with one random seed, so differences of about 0.01 R² between models could be noise.
-        The final model, trained on every site, scores 0.80 on data it has seen and 0.60 on regions it hasn’t; the second number is the honest one.
+        We didn’t do hyperparameter tuning, and each model only ran once with a single random seed, so ~0.01 R² gaps between runs could easily be noise. Also, the final model trained on every site scores 0.80 in-sample versus 0.60 out-of-fold. Always trust the 0.60.
       </P>
       <List
         items={[
-          'More seasons of imagery, and Sentinel-2.',
+          'More seasons of imagery, plus Sentinel-2.',
           'Climate layers.',
-          'Landsat’s native 30 m resolution instead of 250 m.',
-          'Several seeds per model, to know which differences are real.',
+          'Training at Landsat’s native 30 m resolution instead of 250 m.',
+          'Multiple seeds per model so we know which small gains are actually real.',
         ]}
       />
     </Article>

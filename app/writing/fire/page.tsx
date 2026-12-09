@@ -1,93 +1,77 @@
 import { Article, Figure, H2, H3, List, P, Pair } from '@/components/article/article'
 import { FireSection } from '@/components/site/fire-section'
 
-export const metadata = { title: 'From vegetation map to fire model — TensorForest' }
+export const metadata = { title: 'From fuel map to fire model | TensorForest' }
 
 export default function Page() {
   return (
     <Article
-      title="From vegetation map to fire model"
-      subtitle="A teaching model on the December 2024 survey"
+      title="From fuel map to fire model"
+      subtitle="An illustrative model on the December 2024 survey"
       team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
-      lead={<img src="/writing/fire.jpg" alt="A fire front spreading across the surveyed field toward the forest" className="block aspect-[2/1] w-full bg-night object-cover" />}
+      lead={<img src="/writing/fire.jpg" alt="Illustrative fire front spreading across the surveyed field toward the forest" className="block aspect-[2/1] w-full bg-night object-cover" />}
       overview={
         <>
-          The reason to map vegetation is to know what would happen if it burned. This is a small fire-spread model we built on top of our survey, how it works,
-          and, more importantly, everything it leaves out. It’s a way to see what a fuel map is for, not a forecast.
+          A vegetation map on its own is just a picture. We built this small fire-spread model for the site to show what a fuel map actually feeds into, how a basic cellular automaton works on top of our Oakville survey, and everything it leaves out. It’s illustrative and uncalibrated, not a forecast.
         </>
       }
       next={{ href: '/writing/soil-carbon', title: 'Predicting peatland carbon from space' }}
     >
       <P>
-        A vegetation map on its own is a picture. Fire managers care about it because different vegetation burns differently: dry grass catches fast and burns
-        out quickly, a forest stand is slower to catch but holds heat for much longer. To show what our maps could feed into, we turned the survey into a fuel
-        map and let a fire loose on it.
+        Different vegetation burns in completely different ways. Dry grass catches easily and burns out fast; a forest stand slows the front down but holds heat for much longer. To show why mapping fuel matters, we converted our December Oakville survey into a two-class fuel grid and ran a fire simulation on top of it.
       </P>
       <P>
-        Before anything else: the spread rates in this model are made up. They’re chosen to behave in a plausible way relative to each other, not measured, and
-        not calibrated to Oakville. Read the results as a demonstration of the idea.
+        One thing up front: the spread numbers in this model are made up. They’re relative values picked to behave plausibly next to each other, not field measurements and not calibrated to Oakville. Treat this as a visual demo of how fuel boundaries change fire behaviour, nothing more.
       </P>
 
-      <H2>From survey to fuel map</H2>
+      <H2>Turning the survey into a fuel grid</H2>
       <P>
-        We laid a grid of 1.5 m cells over the surveyed area. Each cell takes the label of the nearest aerial photo: if that photo came from one of the forest
-        flights, the cell is forest stand; if it came from a field flight, it’s dormant grass. Cells outside the photo footprint have no fuel.
+        We laid a 184 × 179 grid of roughly 1.5 m cells across the surveyed area. Each cell inherits the label of the nearest photo’s flight: forest flights become forest stand, field flights become dormant grass, and cells outside the photo footprint get no fuel.
       </P>
       <Pair
-        a="We could have classified each cell from its NDVI instead. But our NDVI is relative and uncalibrated, and paved paths read higher than the dormant grass."
-        b="The flight label is crude, but it’s honest. We know which flights were over the forest, so the boundary it gives is the one we actually flew."
+        a="The tempting route was classifying each cell directly from NDVI. Problem is, our NDVI is uncalibrated and paved paths scored higher than dormant field grass."
+        b="Flight labels are crude, but at least they’re honest. We know which runs flew over trees and which flew over the field, so the boundary matches what we actually surveyed."
       />
       <P>
-        That gives two fuel classes on a 184 × 179 grid. Real fuel maps have many more: the Canadian Forest Fire Behavior Prediction system, for example,
-        separates conifer, deciduous, mixed-wood, slash and grass fuel types, each with its own behaviour.
+        Real wildfire systems have way more than two fuel classes. Canada’s Forest Fire Behavior Prediction system separates conifer, deciduous, mixed-wood, slash, and grass fuel types, each with its own behaviour. Ours is stripped down to grass vs forest.
       </P>
 
-      <H2>The model</H2>
+      <H2>How the cellular automaton works</H2>
       <P>
-        It’s a cellular automaton, the simplest kind of spread model. Every cell is unburned, burning or burned out. On each tick, every burning cell tries to
-        ignite each of its eight neighbours, and each burning cell counts down until it burns out.
+        This is about the simplest spread model you can write. Every cell is in one of three states: unburned, burning, or burned out. On every tick, each burning cell rolls to ignite its eight neighbours and counts down one tick toward burning out.
       </P>
-      <H3>Three things decide whether a neighbour catches</H3>
+      <H3>Three things set the ignition odds</H3>
       <List
         items={[
-          <>The neighbour’s fuel. Grass catches with probability 0.58 per tick; forest with 0.30.</>,
-          <>Distance. Diagonal neighbours are farther away, so their chance is scaled by 0.72.</>,
-          <>Wind. The chance is multiplied by exp(2.4 × strength × alignment), where alignment is +1 straight downwind and −1 straight upwind. A strong wind makes
-            the fire run with it and almost stop against it.</>,
+          <>Fuel class: dormant grass ignites with probability 0.58 per tick; forest stand with 0.30.</>,
+          <>Diagonal distance: corner neighbours sit farther away, so their chance is multiplied by 0.72.</>,
+          <>Wind: multiplied by exp(2.4 × strength × alignment), where alignment is +1 straight downwind and −1 straight upwind. Crank the wind up and the fire sprints downwind while barely creeping back against it.</>,
         ]}
       />
       <P>
-        How long a cell burns depends on its fuel too. Grass burns for 4 ticks and forest for 13, plus a random 0 to 2. That one difference produces most of the
-        behaviour you see: grass carries a fast, thin front, and forest burns slower but stays alight long after the front has passed.
+        Burn duration splits the two fuels even further. Grass burns for 4 ticks, while forest burns for 13 ticks (plus 0 to 2 random ticks). That gap is what produces the main visual difference: grass carries a fast, thin flame front, while the forest slows it down and leaves a thick band still burning behind the edge.
       </P>
-      <Figure n={1} wide caption="The model running on our fuel map. Click anywhere to start a fire, and change the wind direction and strength. Yellow is grass, green is forest.">
+      <Figure n={1} wide caption="The illustrative model running on our Oakville fuel map. Click anywhere to light a fire and adjust wind direction or strength. Yellow is dormant grass, green is forest.">
         <FireSection bare />
       </Figure>
 
-      <H2>What it shows</H2>
+      <H2>What it shows, and what it skips</H2>
       <P>
-        A fire started in the field races across the grass. When it reaches the forest it slows down but leaves a wide band of cells still burning behind the front. Turn the wind around and the same fire barely moves upwind.
+        Light a fire in the field and it races across the grass, slows when it hits the trees, and lingers there. Flip the wind around and the front stalls out. None of that will surprise anyone who works in fire. The point is that the shape of the burn comes directly from the fuel map. Move the forest edge and the whole run changes.
       </P>
       <P>
-        None of that is surprising to anyone who studies fire. The point is that it comes straight out of the map: draw the forest boundary somewhere else and the
-        fire behaves differently. Better maps make better models.
-      </P>
-
-      <H2>What it leaves out</H2>
-      <P>
-        Almost everything that makes real fire hard to predict.
+        At the same time, this toy model skips almost everything that makes real wildfires hard to predict:
       </P>
       <List
         items={[
-          'Fuel moisture and weather. December fuels are wet; a summer drought changes everything.',
-          'Terrain. Fire runs faster uphill, and this model treats the ground as flat.',
-          'Canopy structure. Whether a fire stays on the ground or climbs into the crowns depends on canopy height and the gap beneath it, which is exactly what our LiDAR measures, and this model ignores.',
+          'Moisture and weather. December fuels are wet; a summer drought is a completely different story.',
+          'Terrain slope. Fire runs much faster uphill, and our grid treats the ground as flat.',
+          'Canopy structure and crown fire. Whether flames stay on the ground or climb into treetops depends on canopy height and the vertical gap below it, which is literally what our LiDAR measures and this model ignores.',
           'Spotting, firebreaks, suppression, and everything people do.',
         ]}
       />
       <P>
-        Established fire-growth models handle these with fuel types, weather streams and terrain. What they need from us is the input: a fuel map detailed and
-        accurate enough to trust. That’s the part we’re working on.
+        Operational fire-growth models already handle weather, slope, and fuel physics. What they need from people like us is the input: a fuel map detailed and accurate enough to trust. That’s the half of the problem our drone is built for.
       </P>
     </Article>
   )

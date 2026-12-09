@@ -103,14 +103,14 @@ function Stack({ survey, exploded, focus }: { survey: Survey; exploded: boolean;
           <planeGeometry args={[W, H]} />
           <meshBasicMaterial ref={reg('raw')} map={raw} transparent alphaTest={0.4} side={THREE.DoubleSide} />
         </mesh>
-        <LayerLabel n="L1" title="Full-spectrum orthomosaic" sub="489 GPS-placed frames" />
+        <LayerLabel n="L1" title="Full-spectrum mosaic" sub="489 frames, GPS-placed" />
       </group>
       <group ref={l2}>
         <mesh position={[cx, 0, cz]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[W, H]} />
           <meshBasicMaterial ref={reg('ndvi')} map={ndvi} transparent alphaTest={0.4} side={THREE.DoubleSide} />
         </mesh>
-        <LayerLabel n="L2" title="NDVI" sub="(red − blue) / (red + blue)" />
+        <LayerLabel n="L2" title="Relative NDVI" sub="(red − blue) / (red + blue)" />
       </group>
       <group ref={l3}>
         {reliefColor && (
@@ -135,7 +135,7 @@ function Stack({ survey, exploded, focus }: { survey: Survey; exploded: boolean;
         <points geometry={hits}>
           <pointsMaterial ref={reg('canopy')} size={0.05} vertexColors transparent opacity={1} />
         </points>
-        <LayerLabel n="L3" title="LiDAR canopy relief" sub={`tracks, pulses · height ×${VZ}`} y={0.15} />
+        <LayerLabel n="L3" title="LiDAR canopy relief" sub={`tracks + pulses · height ×${VZ}`} y={0.15} />
       </group>
     </group>
   )

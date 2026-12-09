@@ -7,9 +7,9 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' })
 
 export const metadata: Metadata = {
-  title: 'TensorForest — forests, measured from above',
+  title: 'TensorForest | Open-source forest mapping drones',
   description:
-    'TensorForest builds open-source drones that turn LiDAR and full-spectrum imagery into vegetation, fuel and carbon maps.',
+    'Three students in Oakville building open-source drones with LiDAR and a full-spectrum camera to map vegetation, fire fuel, and soil carbon.',
 }
 
 export const viewport: Viewport = { themeColor: '#090b09' }

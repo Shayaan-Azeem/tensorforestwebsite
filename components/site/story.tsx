@@ -4,27 +4,27 @@ import { Film } from './film'
 
 const PROTOTYPES = [
   {
-    n: 'v1', img: '/drones/v1.png', title: 'Risk maps from imagery',
-    body: 'Generated forest risk maps using feature extraction on aerial imagery and vegetation indices.',
-    aside: 'We competed and won bronze at the World Robot Olympiad with this.',
+    n: 'v1', img: '/drones/v1.png', title: 'Imagery and risk maps',
+    body: 'Our first build. It pulled vegetation indices out of aerial photos to flag higher-risk patches of forest.',
+    aside: 'Won 1st place at the WRO Toronto Regional (Future Innovators) and made nationals.',
   },
   {
     n: 'v2', img: '/drones/v2.png', title: 'Autonomy and onboard inference',
-    body: 'Added autonomous flight and onboard inference, so we could process data in real time while covering bigger regions.',
-    aside: 'We ended up crashing it during testing ;(',
+    body: 'We added autonomous flight and tried running models right on the drone to process bigger regions in real time.',
+    aside: 'We crashed it during testing. Honestly humbling.',
   },
   {
-    n: 'v3', img: '/drones/v3.png', title: 'LiDAR, NDVI and surface models',
-    body: 'Builds detailed vegetation maps, digital surface models and orthomosaics. The drone in the model above.',
-    aside: "Don't worry, we taught the drone to fly better.",
+    n: 'v3', img: '/drones/v3.png', title: 'LiDAR, NDVI, and surface models',
+    body: 'Dropped the onboard inference and focused on clean data: a full-spectrum camera, a downward LiDAR, and flight logs for orthomosaics and canopy height. The one in the 3D view below.',
+    aside: 'Survived December in Oakville and came back with 973 photos.',
   },
 ]
 
 const MILESTONES = [
-  ['1st place', 'WRO Toronto Regional, Future Innovators; advanced to nationals'],
-  ['Bronze', 'World Robot Olympiad'],
+  ['1st place', 'WRO Toronto Regional (Future Innovators), advanced to nationals'],
   ['$5,000', 'Youth Climate Action Fund grant, Town of Oakville × Bloomberg Philanthropies'],
-  ['City partner', 'Mapping parks and forested land with the Town of Oakville'],
+  ['~$10K', 'Total funding raised across the project, backed by Bloomberg Philanthropies'],
+  ['Town of Oakville', 'Partnered with the town to test and map local parks and forest blocks'],
 ]
 
 export function Story() {
@@ -41,19 +41,19 @@ export function Story() {
             </dl>
             <div>
               <p className="text-[clamp(24px,2.6vw,36px)] font-medium leading-[1.18] tracking-[-0.025em] text-ink">
-                Wildfires and forest loss are getting worse, and the people who manage land rarely know what&apos;s actually growing on it.
-                <span className="text-mute"> We build drones that measure it, and turn the measurements into maps you can read without GIS training. All of it is open source.</span>
+                UNEP projects extreme wildfires rising 14% by 2030 and 50% by 2100. Satellites are too coarse or too stale, manual surveys are slow, and high-end wildfire drones cost $25,000 or more.
+                <span className="text-mute"> We built an open-source drone to collect the data cheaply, then turned it into maps you can read without GIS training.</span>
               </p>
             </div>
           </div>
 
           <div className="mt-20">
-            <SectionHead title="Three prototypes. Built, flown, crashed, rebuilt." />
+            <SectionHead title="Three prototypes, one crash." />
             <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-6">
               {PROTOTYPES.map((p) => (
                 <article key={p.n}>
                   <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-paper-2">
-                    <Image src={p.img} alt={`TensorForest prototype ${p.n}`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
+                    <Image src={p.img} alt={`TensorForest drone prototype ${p.n}`} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
                   </div>
                   <div className="pt-4">
                     <h3 className="text-[18px] font-medium tracking-tight"><span className="text-mute">{p.n}</span> {p.title}</h3>
