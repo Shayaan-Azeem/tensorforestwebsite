@@ -241,7 +241,7 @@ export function Hero() {
                 <polygon points={CELL_POLY} fill="#d93829" stroke="#ffffff" strokeWidth="2.2" />
 
                 {/* Left callout: TensorForest (borderless display type + underline + diagonal leader to red cell) */}
-                <g filter="url(#tf-shadow)">
+                <g className="hidden sm:block" filter="url(#tf-shadow)">
                   <text x="48" y="84" fill="#ffffff" fontSize="50" fontWeight="600" letterSpacing="-1.4" fontFamily="var(--font-sans), sans-serif">
                     TensorForest
                   </text>
@@ -265,7 +265,7 @@ export function Hero() {
                 </g>
 
                 {/* Right callout: Public Satellites (borderless type + underline + diagonal leader to outer perimeter) */}
-                <g filter="url(#tf-shadow)">
+                <g className="hidden sm:block" filter="url(#tf-shadow)">
                   <text x="908" y="68" fill="#ffffff" fontSize="28" fontWeight="600" letterSpacing="-0.6" fontFamily="var(--font-sans), sans-serif">
                     Public Satellites
                   </text>
@@ -288,6 +288,24 @@ export function Hero() {
                   </text>
                 </g>
               </svg>
+
+              {/* Legible HTML callouts on small phones where scaled SVG text would drop below 10px */}
+              <div className="pointer-events-none absolute inset-x-3 top-3 grid grid-cols-2 gap-2 sm:hidden">
+                <div className="rounded-lg bg-night/70 px-2.5 py-2 backdrop-blur-sm">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] font-semibold text-white">TensorForest</span>
+                    <span className="rounded bg-[#d93829] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-white">1.5 × 1.5 m</span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-white/90">1/400th of a Landsat pixel.</p>
+                </div>
+                <div className="rounded-lg bg-night/70 px-2.5 py-2 backdrop-blur-sm">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] font-semibold text-white">Landsat</span>
+                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-night">30 × 30 m</span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-white/90">Averages dozens of trees.</p>
+                </div>
+              </div>
             </div>
           </div>
 
