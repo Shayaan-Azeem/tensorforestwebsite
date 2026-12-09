@@ -63,7 +63,7 @@ function PartGroup({
 function Label({ n, text, pos, show, active }: { n: number; text: string; pos: [number, number, number]; show: boolean; active: boolean }) {
   return (
     <Html position={pos} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none', transition: 'opacity .35s', opacity: show || active ? 1 : 0 }}>
-      <div className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11.5px] ${active ? 'border-laser bg-[#06222c] text-laser' : 'border-[#2a312a] bg-[#090b09] text-[#cfd6cd]'}`}>
+      <div className={`flex items-center gap-1.5 whitespace-nowrap  border px-2 py-0.5 text-[11.5px] ${active ? 'border-laser bg-[#06222c] text-laser' : 'border-[#2a312a] bg-[#090b09] text-[#cfd6cd]'}`}>
         <span className="tnum opacity-70">{n}</span>
         {text}
       </div>

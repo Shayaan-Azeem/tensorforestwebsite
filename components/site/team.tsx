@@ -19,7 +19,7 @@ export function Team() {
           <p className="mt-8 max-w-[52ch] text-[17px] leading-relaxed text-night-mute">
             Arnnav Kudale, Shayaan Azeem and Rohanth Marem. We started this in high school in Oakville. If you manage land, have a dataset, or just want to talk drones, email us.
           </p>
-          <a href="mailto:tensorforest.team@gmail.com" className="mt-6 inline-flex items-center gap-2 rounded-full bg-night-ink px-5 py-3 text-[15px] font-medium text-night transition-opacity hover:opacity-85">
+          <a href="mailto:tensorforest.team@gmail.com" className="mt-6 inline-flex items-center gap-2 bg-night-ink px-5 py-3 text-[15px] font-medium text-night transition-opacity hover:opacity-85">
             tensorforest.team@gmail.com <span aria-hidden>→</span>
           </a>
 
@@ -27,7 +27,7 @@ export function Team() {
             <p className="text-[13.5px] text-night-mute">Supported by</p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               {SUPPORTERS.map(([src, alt]) => (
-                <div key={src} className="grid h-14 place-items-center rounded-xl bg-night-ink/90 px-5 transition-colors hover:bg-white">
+                <div key={src} className="grid h-14 place-items-center bg-night-ink/90 px-5 transition-colors hover:bg-white">
                   <Image src={src} alt={alt} width={96} height={48} className="h-8 w-auto object-contain grayscale" />
                 </div>
               ))}

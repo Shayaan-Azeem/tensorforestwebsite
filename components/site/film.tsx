@@ -22,7 +22,7 @@ export function Film() {
   }, [])
 
   return (
-    <div className="overflow-hidden rounded-2xl bg-night">
+    <div className="overflow-hidden bg-night">
       <video
         ref={v}
         className="block aspect-video w-full"

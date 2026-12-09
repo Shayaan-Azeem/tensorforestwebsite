@@ -19,7 +19,7 @@ export default function Writing() {
                   <p className="mt-1.5 text-[15px] leading-relaxed text-mute">{a.blurb}</p>
                   <p className="mt-2 text-[13px] text-mute">{a.sub}</p>
                 </div>
-                <div className="hidden aspect-[4/3] overflow-hidden rounded-lg bg-paper sm:block">
+                <div className="hidden aspect-[4/3] overflow-hidden bg-paper sm:block">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={a.img} alt="" className="size-full object-cover" />
                 </div>

@@ -1,5 +1,6 @@
 import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/article/article'
 import { CompareFigure, DroneFigure } from '@/components/article/figures'
+import { DataFlow } from "@/components/article/charts"
 
 export const metadata = { title: 'How the drone works | TensorForest' }
 
@@ -81,6 +82,9 @@ export default function Page() {
       <P>
         Once we shifted that second out, the camera and flight-log positions agreed to a median of 4.6 m. Each photo was then paired with the closest LiDAR reading within 10 s, interpolating across gaps.
       </P>
+      <Figure n={3} caption="What each part of the drone records, and how the photos and the log get joined after landing.">
+        <DataFlow />
+      </Figure>
 
       <H2>The logger (our biggest bottleneck)</H2>
       <P>

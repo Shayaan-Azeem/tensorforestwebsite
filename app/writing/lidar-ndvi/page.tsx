@@ -1,5 +1,6 @@
-import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/article/article'
-import { CompareFigure, NdviHistogram, ReliefStrip, TerrainFigure, TracksFigure } from '@/components/article/figures'
+import { Article, Figure, H2, H3, List, P, Pair } from '@/components/article/article'
+import { CompareFigure, TerrainFigure, TracksFigure } from "@/components/article/figures"
+import { CleaningBars, FlightStrip, NdviVsRelief } from "@/components/article/charts"
 
 export const metadata = { title: 'What the LiDAR and NDVI showed | TensorForest' }
 
@@ -33,7 +34,9 @@ export default function Page() {
       <P>
         The GoPro snapped a frame every 1 to 3 seconds from the moment we powered it on, which meant hundreds of photos were just extreme close-ups of grass while the drone sat waiting on the ground. We filtered everything by image sharpness and airborne status.
       </P>
-      <Numbers items={[['489', 'aerial frames paired with LiDAR'], ['435', 'blurry grass close-ups'], ['38', 'sharp, still on the ground'], ['11', 'airborne while the logger paused']]} />
+      <Figure n={2} caption="Where every photo and every log row ended up.">
+        <CleaningBars />
+      </Figure>
       <P>
         Sharpness separated the junk cleanly: real aerial frames scored around 25 and up, while lens-in-the-grass shots sat below 15. On the logger side, 584 of 592 rows survived. Seven were thrown out because the drone was tilted too steeply for a reliable range reading, and one was the sensor’s 180 m error code.
       </P>
@@ -45,7 +48,7 @@ export default function Page() {
       <P>
         With the IR filter stripped out of the GoPro, healthy vegetation floods the red channel. We compute relative NDVI as (red − blue) / (red + blue). Without a calibration card on the ground, these numbers only work for comparing patches inside the same survey, not against satellite bands.
       </P>
-      <Figure n={2} caption="Full-spectrum frame vs relative NDVI. Drag across to compare.">
+      <Figure n={3} caption="Full-spectrum frame vs relative NDVI. Drag across to compare.">
         <CompareFigure ids={[[253, 'Over the forest'], [219, 'Forest edge'], [123, 'Field and path'], [397, 'Open field']]} />
       </Figure>
 
@@ -62,8 +65,8 @@ export default function Page() {
       <P>
         Forest frames hit a median NDVI of 0.385 versus 0.231 over the field, about 1.7× higher. That tracks with December weather in Ontario, where field grass is dormant and frosted. Broken down by flight, the three forest runs came in at 0.326, 0.472, and 0.454; the two field runs landed at 0.252 and 0.225.
       </P>
-      <Figure n={3} caption="NDVI distribution across all 489 paired frames. There’s overlap at the edges, but the forest sits clearly higher.">
-        <NdviHistogram />
+      <Figure n={4} caption="NDVI of every paired frame, one row per flight. The three forest flights sit clearly to the right of the two field flights.">
+        <FlightStrip metric="ndvi" />
       </Figure>
 
       <H3>Why paved trails looked alive</H3>
@@ -85,15 +88,18 @@ export default function Page() {
       <P>
         Here’s where the field flights paid off. Even over flat grass, our canopy-relief metric wandered up to 6.49 m, setting a hard noise floor. Anything below 6.49 m is indistinguishable from drift. Only forest flights cleared it: 18 forest samples rose above the floor, peaking at 14.75 m on Forest Flight 1. Across all paired frames, NDVI and canopy relief correlated at r = 0.42, so taller spots generally read greener too.
       </P>
-      <Figure n={4} caption="Canopy relief for every LiDAR sample in log order. Grey bars sit under the 6.49 m noise floor measured over the field.">
-        <ReliefStrip />
+      <Figure n={5} caption="Canopy relief for every LiDAR sample, by flight. Nothing over the field gets past the floor; only forest samples do.">
+        <FlightStrip metric="relief" />
+      </Figure>
+      <Figure n={6} caption="NDVI against canopy relief for each paired frame. Taller spots tend to read greener, but most of the cloud sits inside the noise floor.">
+        <NdviVsRelief />
       </Figure>
 
       <H2>Stacking the three layers</H2>
       <P>
         To build the map below, we projected every paired photo onto the ground from its GPS coordinate, heading, and the GoPro’s roughly 86° × 68° field of view. Blending overlapping frames turned everything to mush, so we switched to nadir-priority compositing: each ground cell takes its pixel from whichever photo’s centre was closest. The top layer interpolates LiDAR canopy relief between flight lines.
       </P>
-      <Figure n={5} wide caption="Full-spectrum mosaic, relative NDVI, and LiDAR canopy relief stacked in 3D. Drag to rotate. White lines are flight tracks; blue drops are LiDAR pulses.">
+      <Figure n={7} wide caption="Full-spectrum mosaic, relative NDVI, and LiDAR canopy relief stacked in 3D. Drag to rotate. White lines are flight tracks; blue drops are LiDAR pulses.">
         <TerrainFigure />
       </Figure>
       <P>

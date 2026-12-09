@@ -182,7 +182,7 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
 
   const lab = (
           <div className={`${bare ? '' : 'mt-12'} grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]`}>
-            <div ref={viewRef} className="relative overflow-hidden rounded-2xl bg-[#080a08]">
+            <div ref={viewRef} className="relative overflow-hidden bg-[#080a08]">
               <canvas
                 ref={canvas}
                 onPointerDown={onPointer}
@@ -191,8 +191,8 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
                 aria-label="Illustrative fire-spread simulation. Click or tap anywhere on the map to start a fire."
               />
               <div className="pointer-events-none absolute left-4 top-4 text-[13px] text-night-mute">Click anywhere to light a fire</div>
-              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center rounded-full border border-night-line bg-night">
-                <div className="h-6 w-0.5 origin-center rounded bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
+              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center border border-night-line bg-night">
+                <div className="h-6 w-0.5 origin-center bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
                   <div className="-ml-[3.5px] size-0 border-x-[4.5px] border-b-[7px] border-x-transparent border-b-ember" />
                 </div>
                 <span className="absolute -bottom-5 text-[11px] text-night-mute">wind</span>
@@ -212,9 +212,9 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
                   <input type="range" min={0} max={100} value={Math.round(speed * 100)} onChange={(e) => setSpeed(+e.target.value / 100)} className="h-1 w-full cursor-pointer accent-[#ff6a2b]" />
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => setRunning((r) => !r)} className="rounded-full border border-night-line px-4 py-2 text-[13.5px] hover:border-night-mute">{running ? 'Pause' : 'Resume'}</button>
-                  <button onClick={() => { reset(); started.current = false }} className="rounded-full border border-night-line px-4 py-2 text-[13.5px] hover:border-night-mute">Reset</button>
-                  <button onClick={() => setShowFuel((v) => !v)} aria-pressed={showFuel} className="rounded-full border border-night-line px-4 py-2 text-[13.5px] hover:border-night-mute aria-pressed:bg-night-ink aria-pressed:text-night">Fuel map</button>
+                  <button onClick={() => setRunning((r) => !r)} className=" border border-night-line px-4 py-2 text-[13.5px] hover:border-night-mute">{running ? 'Pause' : 'Resume'}</button>
+                  <button onClick={() => { reset(); started.current = false }} className=" border border-night-line px-4 py-2 text-[13.5px] hover:border-night-mute">Reset</button>
+                  <button onClick={() => setShowFuel((v) => !v)} aria-pressed={showFuel} className=" border border-night-line px-4 py-2 text-[13.5px] hover:border-night-mute aria-pressed:bg-night-ink aria-pressed:text-night">Fuel map</button>
                 </div>
               </div>
 
@@ -224,11 +224,11 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
                   return (
                     <div key={c} className="border-t border-night-line pt-3">
                       <div className="flex items-center gap-2 text-[13px] text-night-mute">
-                        <i className="size-2.5 rounded-sm" style={{ background: `rgb(${FUEL[c].color.join(',')})` }} />{FUEL[c].name}
+                        <i className="size-2.5 " style={{ background: `rgb(${FUEL[c].color.join(',')})` }} />{FUEL[c].name}
                       </div>
                       <div className="tnum mt-2 text-[30px] font-medium leading-none tracking-tight">{Math.round(frac * 100)}<span className="text-[16px] text-night-mute">%</span></div>
                       <div className="tnum mt-1 text-[12.5px] text-night-mute">{ha(frac, c)} ha burned</div>
-                      <div className="mt-2 h-1 overflow-hidden rounded bg-night">
+                      <div className="mt-2 h-1 overflow-hidden bg-night">
                         <i className="block h-full bg-fire transition-[width] duration-300" style={{ width: `${frac * 100}%` }} />
                       </div>
                       <p className="mt-3 text-[12.5px] leading-snug text-night-mute">{FUEL[c].note}</p>
@@ -245,7 +245,7 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
   )
 
   if (minimal) return (
-            <div ref={viewRef} className="relative overflow-hidden rounded-2xl bg-[#080a08]">
+            <div ref={viewRef} className="relative overflow-hidden bg-[#080a08]">
               <canvas
                 ref={canvas}
                 onPointerDown={onPointer}
@@ -254,8 +254,8 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
                 aria-label="Illustrative fire-spread simulation. Click or tap anywhere on the map to start a fire."
               />
               <div className="pointer-events-none absolute left-4 top-4 text-[13px] text-night-mute">Click anywhere to light a fire</div>
-              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center rounded-full border border-night-line bg-night">
-                <div className="h-6 w-0.5 origin-center rounded bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
+              <div className="pointer-events-none absolute right-4 top-4 grid size-14 place-items-center border border-night-line bg-night">
+                <div className="h-6 w-0.5 origin-center bg-ember transition-transform duration-500" style={{ transform: `rotate(${wind + 90}deg)` }}>
                   <div className="-ml-[3.5px] size-0 border-x-[4.5px] border-b-[7px] border-x-transparent border-b-ember" />
                 </div>
                 <span className="absolute -bottom-5 text-[11px] text-night-mute">wind</span>
@@ -263,7 +263,7 @@ export function FireSection({ bare = false, minimal = false }: { bare?: boolean;
             </div>
   )
 
-  if (bare) return <div className="rounded-2xl bg-night p-4 text-night-ink sm:p-5">{lab}</div>
+  if (bare) return <div className=" bg-night p-4 text-night-ink sm:p-5">{lab}</div>
 
   return (
     <section id="fire" className="bg-night text-night-ink">

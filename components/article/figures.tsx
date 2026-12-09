@@ -59,14 +59,14 @@ export function CompareFigure({ ids }: { ids: [number, string][] }) {
         <img src={`/survey/frame_${id}_raw.jpg`} alt="Full-spectrum aerial frame" className="absolute inset-0 size-full object-cover" />
         <img src={`/survey/frame_${id}_ndvi.jpg`} alt="NDVI of the same frame" className="absolute inset-0 size-full object-cover" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
         <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white" style={{ left: `calc(${split}% - 1px)` }} />
-        <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[12.5px] text-white">Full-spectrum</span>
-        <span className="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[12.5px] text-white">NDVI</span>
+        <span className="absolute left-3 top-3 bg-black/60 px-2.5 py-1 text-[12.5px] text-white">Full-spectrum</span>
+        <span className="absolute right-3 top-3 bg-black/60 px-2.5 py-1 text-[12.5px] text-white">NDVI</span>
         <input type="range" min={0} max={100} value={split} onChange={(e) => setSplit(+e.target.value)} aria-label="Compare full-spectrum and NDVI" className="absolute inset-0 size-full cursor-ew-resize opacity-0" />
       </div>
       {ids.length > 1 && (
         <div className="flex flex-wrap gap-1.5 bg-paper p-2.5">
           {ids.map(([f, l]) => (
-            <button key={f} onClick={() => setId(f)} className={`rounded-full border px-3 py-1.5 text-[13px] ${id === f ? 'border-ink bg-ink text-white' : 'border-line text-mute hover:text-ink'}`}>{l}</button>
+            <button key={f} onClick={() => setId(f)} className={` border px-3 py-1.5 text-[13px] ${id === f ? 'border-ink bg-ink text-white' : 'border-line text-mute hover:text-ink'}`}>{l}</button>
           ))}
         </div>
       )}
@@ -109,7 +109,7 @@ export function TracksFigure() {
       <canvas ref={cv} className="block w-full" aria-label="Flight tracks of the five survey flights over the orthomosaic" />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pb-3 pt-2 text-[12.5px] text-night-mute">
         {survey?.flights.map((f, i) => (
-          <span key={f} className="flex items-center gap-1.5"><i className="size-2 rounded-full" style={{ background: FLIGHT_COLORS[i] }} />{f.replace(/ (PL|NL)$/, '')}</span>
+          <span key={f} className="flex items-center gap-1.5"><i className="size-2 " style={{ background: FLIGHT_COLORS[i] }} />{f.replace(/ (PL|NL)$/, '')}</span>
         ))}
       </div>
     </div>
@@ -149,8 +149,8 @@ export function NdviHistogram() {
         {[0, 0.2, 0.4, 0.6].map((v) => <text key={v} x={x(v)} y={H + 18} fontSize={12} fill="#6b716a" textAnchor="middle">{v.toFixed(1)}</text>)}
       </svg>
       <div className="mt-2 flex gap-4 text-[12.5px] text-mute">
-        <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[#2f8a4c]" />forest flights</span>
-        <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[#d8b85a]" />field flights</span>
+        <span className="flex items-center gap-1.5"><i className="size-2.5 bg-[#2f8a4c]" />forest flights</span>
+        <span className="flex items-center gap-1.5"><i className="size-2.5 bg-[#d8b85a]" />field flights</span>
       </div>
     </div>
   )
@@ -174,8 +174,8 @@ export function ReliefStrip() {
         <text x={4} y={H - (survey.floor / max) * H - 5} fontSize={12} fill="#0e110e">field noise floor {survey.floor.toFixed(1)} m</text>
       </svg>
       <div className="mt-2 flex gap-4 text-[12.5px] text-mute">
-        <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[#2f8a4c]" />above the floor</span>
-        <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-sm bg-[#b9b3a6]" />within noise</span>
+        <span className="flex items-center gap-1.5"><i className="size-2.5 bg-[#2f8a4c]" />above the floor</span>
+        <span className="flex items-center gap-1.5"><i className="size-2.5 bg-[#b9b3a6]" />within noise</span>
       </div>
     </div>
   )
@@ -185,7 +185,7 @@ export function NdviRampKey() {
   return (
     <div className="flex items-center gap-2 text-[12.5px] text-mute">
       <span>low</span>
-      <span className="h-2 w-40 rounded-sm" style={{ background: `linear-gradient(90deg,${[0, 0.25, 0.5, 0.75, 1].map((t) => rgb(lerpRamp(NDVI_RAMP, t))).join(',')})` }} />
+      <span className="h-2 w-40 " style={{ background: `linear-gradient(90deg,${[0, 0.25, 0.5, 0.75, 1].map((t) => rgb(lerpRamp(NDVI_RAMP, t))).join(',')})` }} />
       <span>high NDVI</span>
     </div>
   )
@@ -289,15 +289,15 @@ export function ImportanceFigure() {
           return (
             <div key={k} className="grid grid-cols-[150px_minmax(0,1fr)] items-center gap-3 text-[13px]">
               <span className="truncate text-ink-2">{name}</span>
-              <i className="block h-2 rounded-sm" style={{ width: `${(v / max) * 100}%`, background: GROUP_COLOR[g] }} />
+              <i className="block h-2 " style={{ width: `${(v / max) * 100}%`, background: GROUP_COLOR[g] }} />
             </div>
           )
         })}
       </div>
       <div className="mt-3 flex gap-4 text-[12.5px] text-mute">
-        <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.loc }} />location</span>
-        <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.ter }} />terrain</span>
-        <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.spec }} />Landsat imagery</span>
+        <span className="flex items-center gap-1.5"><i className="size-2 " style={{ background: GROUP_COLOR.loc }} />location</span>
+        <span className="flex items-center gap-1.5"><i className="size-2 " style={{ background: GROUP_COLOR.ter }} />terrain</span>
+        <span className="flex items-center gap-1.5"><i className="size-2 " style={{ background: GROUP_COLOR.spec }} />Landsat imagery</span>
       </div>
     </div>
   )

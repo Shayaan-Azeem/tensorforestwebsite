@@ -1,5 +1,6 @@
 import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/article/article'
 import { ImportanceFigure, LeaderboardFigure, MapFigure, SamplesFigure, ScatterFigure, TileWallFigure } from '@/components/article/figures'
+import { AblationChart, CarbonByLatitude, DepthFigure } from "@/components/article/charts"
 
 export const metadata = { title: 'Predicting peatland carbon from space | TensorForest' }
 
@@ -30,6 +31,12 @@ export default function Page() {
       </P>
       <Figure n={1} wide caption="All 2,791 sites coloured by carbon on a log scale. Switch between the two target depths and Terraformer’s out-of-fold predictions. Hover any dot to compare.">
         <MapFigure />
+      </Figure>
+      <Figure n={2} caption="Shallow against deep carbon for every site. Every dot sits above the 1:1 line, most of them well above it.">
+        <DepthFigure />
+      </Figure>
+      <Figure n={3} caption="Top-metre carbon by latitude. The two peaks in the text are the bumps in the median line.">
+        <CarbonByLatitude />
       </Figure>
       <H3>What the labels actually are</H3>
       <P>
@@ -67,13 +74,13 @@ export default function Page() {
       <P>
         We benchmarked Terraformer against a plain U-Net, a per-pixel LightGBM model, and a baseline that just predicts the training average (which scores R² −0.125).
       </P>
-      <Figure n={2} caption="Pixel and tile-mean R² on held-out 3° blocks (five-fold cross-validation). Predicting the training mean scores below zero.">
+      <Figure n={4} caption="Pixel and tile-mean R² on held-out 3° blocks (five-fold cross-validation). Predicting the training mean scores below zero.">
         <LeaderboardFigure />
       </Figure>
       <P>
         Averaging Terraformer and LightGBM came out on top: pixel R² of 0.62 for 0–100 cm, tile-mean R² of 0.70, and a rank correlation of 0.88. Solo scores were close behind: Terraformer at 0.60, plain U-Net at 0.59, and LightGBM at 0.585. Across individual folds, scores ranged from 0.45 to 0.64 depending on which part of Canada was held out.
       </P>
-      <Figure n={3} caption="Predicted vs target tile-mean carbon across all 2,791 sites, using only out-of-fold predictions. Log scales.">
+      <Figure n={5} caption="Predicted vs target tile-mean carbon across all 2,791 sites, using only out-of-fold predictions. Log scales.">
         <ScatterFigure />
       </Figure>
 
@@ -81,7 +88,10 @@ export default function Page() {
       <P>
         Running ablations gave a pretty humbling answer. On Landsat imagery alone, LightGBM scores 0.07 and Terraformer hits 0.20. Add terrain and both jump to around 0.31. Add latitude and longitude and they land near 0.60. In other words, where a peatland sits and how the land is shaped carry far more signal than what it looks like from space.
       </P>
-      <Figure n={4} caption="LightGBM feature importance by gain, top 12 of 19 channels.">
+      <Figure n={6} caption="The ablation. Each pair is the same input set given to both models; the gap on imagery alone is the transformer reading spatial context.">
+        <AblationChart />
+      </Figure>
+      <Figure n={7} caption="LightGBM feature importance by gain, top 12 of 19 channels.">
         <ImportanceFigure />
       </Figure>
       <P>
@@ -92,7 +102,7 @@ export default function Page() {
       <P>
         Both models nail a tile’s general carbon level, but within-tile R² sits around 0.10. Look at the held-out pairs below: the predictions match the overall tone of each square, while smoothing away most of the fine structure inside it.
       </P>
-      <Figure n={5} caption="Six held-out sites, 0–100 cm. Target map on the left, Terraformer prediction on the right. Slate is open water.">
+      <Figure n={8} caption="Six held-out sites, 0–100 cm. Target map on the left, Terraformer prediction on the right. Slate is open water.">
         <SamplesFigure />
       </Figure>
 

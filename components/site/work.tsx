@@ -12,7 +12,7 @@ function Block({ id, title, children, href, link, figure }: { id: string; title:
         <p className="mt-4 max-w-[44ch] text-[16.5px] leading-relaxed text-ink-2">{children}</p>
         <a href={href} className="mt-5 inline-block text-[15px] underline decoration-1 underline-offset-4 hover:opacity-70">{link} <span aria-hidden>→</span></a>
       </div>
-      <div className="overflow-hidden rounded-2xl">{figure}</div>
+      <div className="overflow-hidden ">{figure}</div>
     </div>
   )
 }

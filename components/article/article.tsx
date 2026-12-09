@@ -67,7 +67,7 @@ export function Article({
             <p className="mt-3 text-[15px] text-mute">{subtitle}</p>
           </header>
 
-          <div className="mt-10 overflow-hidden rounded-xl">{lead}</div>
+          <div className="mt-10 overflow-hidden ">{lead}</div>
 
           <div id="overview" className="mt-10 grid scroll-mt-24 gap-6 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-10">
             <div>
@@ -138,7 +138,7 @@ export function Numbers({ items }: { items: [string, string][] }) {
 export function Figure({ n, children, caption, wide = false }: { n: number; children: ReactNode; caption: ReactNode; wide?: boolean }) {
   return (
     <figure className={`mt-10 ${wide ? 'md:-mx-24' : ''}`}>
-      <div className="overflow-hidden rounded-xl">{children}</div>
+      <div className="overflow-hidden ">{children}</div>
       <figcaption className="mt-3 text-[13.5px] leading-snug text-mute">
         <span className="text-ink">Fig. {n}</span> {caption}
       </figcaption>

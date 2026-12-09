@@ -48,8 +48,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex);
+  --font-mono: var(--font-plex-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -97,7 +97,7 @@
     color: var(--ink);
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
-    font-feature-settings: 'ss01', 'cv11';
+    font-feature-settings: 'ss02';
   }
   ::selection { background: var(--leaf); color: var(--ink); }
 }
@@ -113,8 +113,8 @@
 .tnum { font-variant-numeric: tabular-nums; }
 
 /* segmented control used on dark and light bands */
-.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--seg-line, var(--line)); background: var(--seg-bg, #fff); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.seg button { all: unset; cursor: pointer; font-size: 13px; padding: 7px 13px; border-radius: 999px; color: var(--seg-mute, var(--mute)); white-space: nowrap; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 0; border: 1px solid var(--seg-line, var(--line)); background: var(--seg-bg, #fff); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg button { all: unset; cursor: pointer; font-size: 13px; padding: 7px 13px; border-radius: 0; color: var(--seg-mute, var(--mute)); white-space: nowrap; }
 .seg button:hover { color: var(--seg-ink, var(--ink)); }
 .seg button[aria-pressed='true'] { background: var(--seg-ink, var(--ink)); color: var(--seg-on, #fff); }
 .seg button:focus-visible { outline: 2px solid var(--laser); outline-offset: 1px; }
@@ -134,7 +134,7 @@
 }
 .hero-ndvi { opacity: clamp(0, calc((1 - var(--k) - var(--t)) * 7), 1); }
 .hero-tile {
-  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: var(--night-2);
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--night-2);
   transform: translate3d(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k)), calc(var(--dz) * var(--k))) rotateZ(calc(var(--rz) * var(--k)));
   box-shadow: 0 calc(var(--k) * 18px + 2px) calc(var(--k) * 30px + 6px) rgba(0, 0, 0, 0.55);
 }

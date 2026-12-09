@@ -1,5 +1,6 @@
 import { Article, Figure, H2, H3, List, P, Pair } from '@/components/article/article'
 import { FireSection } from '@/components/site/fire-section'
+import { BurnCurves, SpreadRule } from "@/components/article/charts"
 
 export const metadata = { title: 'From fuel map to fire model | TensorForest' }
 
@@ -51,7 +52,10 @@ export default function Page() {
       <P>
         Burn duration splits the two fuels even further. Grass burns for 4 ticks, while forest burns for 13 ticks (plus 0 to 2 random ticks). That gap is what produces the main visual difference: grass carries a fast, thin flame front, while the forest slows it down and leaves a thick band still burning behind the edge.
       </P>
-      <Figure n={1} wide caption="The illustrative model running on our Oakville fuel map. Click anywhere to light a fire and adjust wind direction or strength. Yellow is dormant grass, green is forest.">
+      <Figure n={1} caption="The entire spread rule. Each square is a neighbour of one burning cell; the number is its chance of catching on the next tick. Drag the wind to see the odds tilt downwind.">
+        <SpreadRule />
+      </Figure>
+      <Figure n={2} wide caption="The illustrative model running on our Oakville fuel map. Click anywhere to light a fire and adjust wind direction or strength. Yellow is dormant grass, green is forest.">
         <FireSection bare />
       </Figure>
 
@@ -59,6 +63,9 @@ export default function Page() {
       <P>
         Light a fire in the field and it races across the grass, slows when it hits the trees, and lingers there. Flip the wind around and the front stalls out. None of that will surprise anyone who works in fire. The point is that the shape of the burn comes directly from the fuel map. Move the forest edge and the whole run changes.
       </P>
+      <Figure n={3} caption="How much of each fuel the fire reaches, with and without wind, from the same spot in the field. Simulated with the model above, one seeded run each.">
+        <BurnCurves />
+      </Figure>
       <P>
         At the same time, this toy model skips almost everything that makes real wildfires hard to predict:
       </P>

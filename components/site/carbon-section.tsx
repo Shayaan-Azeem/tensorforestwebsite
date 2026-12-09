@@ -97,7 +97,7 @@ export function CanadaMap({ carbon, mode }: { carbon: Carbon; mode: Mode }) {
     <div className="relative">
       <canvas ref={cv} onPointerMove={onMove} onPointerLeave={() => setTip(null)} className="block aspect-[1.32] w-full" aria-label="Map of Canada showing 2,791 peatland sites coloured by soil carbon" />
       {tip && s && (
-        <div className="pointer-events-none absolute z-10 w-52 rounded-lg border border-line bg-white/95 p-2.5 text-[12.5px] shadow-lg" style={{ left: Math.min(tip.x + 14, 9999), top: tip.y + 14, transform: tip.x > 400 ? 'translateX(calc(-100% - 28px))' : undefined }}>
+        <div className="pointer-events-none absolute z-10 w-52 border border-line bg-white/95 p-2.5 text-[12.5px] shadow-lg" style={{ left: Math.min(tip.x + 14, 9999), top: tip.y + 14, transform: tip.x > 400 ? 'translateX(calc(-100% - 28px))' : undefined }}>
           <div className="text-[12px] text-mute">{s[1].toFixed(2)}°N · {Math.abs(s[0]).toFixed(2)}°W</div>
           <dl className="tnum mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
             <dt className="text-mute">0–30 cm</dt><dd>{s[2]?.toFixed(1) ?? '—'} kg/m²</dd>
@@ -176,7 +176,7 @@ export function TileWall({ carbon }: { carbon: Carbon }) {
       x.putImageData(out, 0, 0)
     }
   }, [carbon])
-  return <canvas ref={cv} className="block w-full rounded-lg [image-rendering:pixelated]" aria-label="All 2,791 peatland tiles sorted from highest to lowest soil carbon" />
+  return <canvas ref={cv} className="block w-full [image-rendering:pixelated]" aria-label="All 2,791 peatland tiles sorted from highest to lowest soil carbon" />
 }
 
 export function Samples({ carbon }: { carbon: Carbon }) {
@@ -205,8 +205,8 @@ export function Samples({ carbon }: { carbon: Carbon }) {
       {rows.map((s) => (
         <figure key={s.id} className="m-0">
           <div className="grid grid-cols-2 gap-1">
-            <canvas data-r={s.row} data-c={2} className="aspect-square w-full rounded [image-rendering:pixelated]" />
-            <canvas data-r={s.row} data-c={3} className="aspect-square w-full rounded [image-rendering:pixelated]" />
+            <canvas data-r={s.row} data-c={2} className="aspect-square w-full [image-rendering:pixelated]" />
+            <canvas data-r={s.row} data-c={3} className="aspect-square w-full [image-rendering:pixelated]" />
           </div>
           <figcaption className="tnum mt-1.5 text-[12px] leading-snug text-mute">
             <b className="font-medium text-ink">{s.t_d100.toFixed(0)}</b> target · <b className="font-medium text-ink">{s.p_d100.toFixed(0)}</b> predicted
@@ -252,12 +252,12 @@ export function CarbonSection() {
                   ))}
                 </div>
               </div>
-              <div className="mt-4">{carbon ? <CanadaMap carbon={carbon} mode={mode} /> : <div className="aspect-[1.32] w-full rounded-xl bg-paper-2" />}</div>
+              <div className="mt-4">{carbon ? <CanadaMap carbon={carbon} mode={mode} /> : <div className="aspect-[1.32] w-full bg-paper-2" />}</div>
               <div className="mt-2 flex items-center gap-2 text-[12px] text-mute">
                 <span>low</span>
-                <span className="h-2 w-40 rounded-sm" style={{ background: `linear-gradient(90deg,${PEAT.join(',')})` }} />
+                <span className="h-2 w-40 " style={{ background: `linear-gradient(90deg,${PEAT.join(',')})` }} />
                 <span>high kg C/m² (log)</span>
-                <span className="ml-3 inline-block size-2 rounded-full bg-[#b9c8d1]" /> water
+                <span className="ml-3 inline-block size-2 bg-[#b9c8d1]" /> water
               </div>
               <Caption>“Predicted” shows out-of-fold predictions from a model that never trained on that region. Hover any dot to compare.</Caption>
             </div>
@@ -271,8 +271,8 @@ export function CarbonSection() {
                     <div key={r.key} className="grid grid-cols-[minmax(0,1fr)_3.2rem] items-center gap-x-3 text-[13.5px]">
                       <div className={hl ? 'font-medium text-ink' : 'text-ink-2'}>{r.label}</div>
                       <div className="tnum row-span-2 text-right font-medium">{r.d100.toFixed(2)}</div>
-                      <div className="mt-1 h-2 overflow-hidden rounded-sm bg-paper-2">
-                        <i className="block h-full rounded-sm" style={{ width: `${Math.max(0, r.d100) / 0.7 * 100}%`, background: hl ? '#0e110e' : r.key.startsWith('lgbm') ? '#97602c' : '#8a9086' }} />
+                      <div className="mt-1 h-2 overflow-hidden bg-paper-2">
+                        <i className="block h-full " style={{ width: `${Math.max(0, r.d100) / 0.7 * 100}%`, background: hl ? '#0e110e' : r.key.startsWith('lgbm') ? '#97602c' : '#8a9086' }} />
                       </div>
                     </div>
                   )
@@ -299,15 +299,15 @@ export function CarbonSection() {
                   return (
                     <div key={k} className="grid grid-cols-[9.5rem_minmax(0,1fr)] items-center gap-3 text-[12.5px]">
                       <span className="truncate text-ink-2">{name}</span>
-                      <i className="block h-2 rounded-sm" style={{ width: `${(v / maxImp) * 100}%`, background: GROUP_COLOR[g] }} />
+                      <i className="block h-2 " style={{ width: `${(v / maxImp) * 100}%`, background: GROUP_COLOR[g] }} />
                     </div>
                   )
                 })}
               </div>
               <div className="mt-3 flex flex-wrap gap-3 text-[12px] text-mute">
-                <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.loc }} />location</span>
-                <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.ter }} />terrain</span>
-                <span className="flex items-center gap-1.5"><i className="size-2 rounded-sm" style={{ background: GROUP_COLOR.spec }} />Landsat imagery</span>
+                <span className="flex items-center gap-1.5"><i className="size-2 " style={{ background: GROUP_COLOR.loc }} />location</span>
+                <span className="flex items-center gap-1.5"><i className="size-2 " style={{ background: GROUP_COLOR.ter }} />terrain</span>
+                <span className="flex items-center gap-1.5"><i className="size-2 " style={{ background: GROUP_COLOR.spec }} />Landsat imagery</span>
               </div>
               <Caption>LightGBM gain for the top 12 of 19 inputs. Turns out where a site is and how the land is shaped do almost all the work. Imagery alone tops out around R² 0.2.</Caption>
             </div>
@@ -323,7 +323,7 @@ export function CarbonSection() {
               <h3 className="text-[15px] font-medium text-ink">Every tile in the dataset, richest first</h3>
               <div className="text-[13px] text-mute">{carbon ? `${(carbon.summary.land_pixels / 1e6).toFixed(1)}M land pixels` : ''}</div>
             </div>
-            <div className="mt-4">{carbon ? <TileWall carbon={carbon} /> : <div className="aspect-[3.3] w-full rounded-lg bg-paper-2" />}</div>
+            <div className="mt-4">{carbon ? <TileWall carbon={carbon} /> : <div className="aspect-[3.3] w-full bg-paper-2" />}</div>
             <Caption>
               Each square is one site’s 0–100 cm carbon tile (downsampled here; source grid is ~250 m per pixel). Targets come from a 2016 national modelled soil-carbon map, not field cores, so Terraformer learns to reproduce that map. Units assumed kg C/m².
             </Caption>

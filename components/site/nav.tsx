@@ -27,13 +27,13 @@ export function Nav() {
         </a>
         <div className="flex items-center gap-1 text-[13.5px]">
           {LINKS.map(([l, h]) => (
-            <a key={h} href={h} className="hidden rounded-full px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink sm:block">
+            <a key={h} href={h} className="hidden px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink sm:block">
               {l}
             </a>
           ))}
           <a
             href="mailto:tensorforest.team@gmail.com"
-            className="ml-2 rounded-full bg-night-ink px-3.5 py-1.5 font-medium text-night transition-opacity hover:opacity-85"
+            className="ml-2 bg-night-ink px-3.5 py-1.5 font-medium text-night transition-opacity hover:opacity-85"
           >
             Email us
           </a>
