@@ -1,0 +1,40 @@
+import Image from 'next/image'
+
+const SUPPORTERS: [string, string][] = [
+  ['/logos/Entrepreneurs_First_Logo.png', 'Entrepreneurs First'],
+  ['/logos/RHF-ingenious-en-colour.png', 'RHF Ingenious'],
+  ['/logos/logo-with-wordmark.webp', 'Supporter'],
+  ['/logos/logo.svg', 'Supporter'],
+  ['/logos/Screen Shot 2021-06-21 at 2.28.27 PM.png', 'Partner'],
+]
+
+export function Team() {
+  return (
+    <section id="team" className="bg-night text-night-ink">
+      <div className="gutter py-16 md:py-20">
+        <div className="shell">
+          <p className="max-w-[60ch] text-[17px] leading-relaxed text-night-mute">
+            TensorForest is Arnnav Kudale, Shayaan Azeem and Rohanth Marem, from Oakville, Ontario. If you manage land, have a dataset, or want to talk drones, email{' '}
+            <a href="mailto:tensorforest.team@gmail.com" className="text-night-ink underline underline-offset-4 hover:opacity-80">tensorforest.team@gmail.com</a>.
+          </p>
+
+          <div className="mt-12 border-t border-night-line pt-8">
+            <p className="text-[13.5px] text-night-mute">Supported by</p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {SUPPORTERS.map(([src, alt]) => (
+                <div key={src} className="grid h-14 place-items-center bg-night-ink/90 px-5 transition-colors hover:bg-white">
+                  <Image src={src} alt={alt} width={96} height={48} className="h-8 w-auto object-contain grayscale" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <footer className="mt-20 text-[13px] flex flex-wrap justify-between gap-3 border-t border-night-line pt-6 text-night-mute">
+            <span>© {new Date().getFullYear()} TensorForest · Oakville, Ontario</span>
+            <a href="https://github.com/TensorForest" className="hover:text-night-ink">GitHub ↗</a>
+          </footer>
+        </div>
+      </div>
+    </section>
+  )
+}
