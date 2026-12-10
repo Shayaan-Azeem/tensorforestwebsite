@@ -33,12 +33,6 @@ export function Nav() {
               {l}
             </a>
           ))}
-          <a
-            href="mailto:tensorforest.team@gmail.com"
-            className="ml-2 rounded-lg bg-night-ink px-3.5 py-1.5 font-medium text-night transition-opacity hover:opacity-85"
-          >
-            Email us
-          </a>
         </div>
       </nav>
     </header>
