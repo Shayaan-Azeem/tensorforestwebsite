@@ -1,41 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { prefersReducedMotion, useJSON, type Survey } from '@/lib/site-data'
 
 // Each tile is a short run of consecutive survey frames, played back like a clip.
 const CLIP = 6
 
-type Pt = [number, number]
-
-// Perspective quad matching Google FireSat's oblique forest proportion inside 1200 x 580
-const QL: Pt = [128, 282]
-const QT: Pt = [696, 152]
-const QR: Pt = [1096, 354]
-const QB: Pt = [488, 536]
-
-function quadPt(u: number, v: number): Pt {
-  const x = (1 - u) * (1 - v) * QL[0] + u * (1 - v) * QT[0] + u * v * QR[0] + (1 - u) * v * QB[0]
-  const y = (1 - u) * (1 - v) * QL[1] + u * (1 - v) * QT[1] + u * v * QR[1] + (1 - u) * v * QB[1]
-  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10]
-}
-
-const STEPS = 20
-const U_LINES = Array.from({ length: STEPS - 1 }, (_, i) => [quadPt((i + 1) / STEPS, 0), quadPt((i + 1) / STEPS, 1)] as const)
-const V_LINES = Array.from({ length: STEPS - 1 }, (_, i) => [quadPt(0, (i + 1) / STEPS), quadPt(1, (i + 1) / STEPS)] as const)
-
-// Highlighted 1.5 x 1.5 m TensorForest cell inside the 30 x 30 m Landsat pixel
-const CELL_U = 7
-const CELL_V = 2
-const CELL_POLY = [
-  quadPt(CELL_U / STEPS, CELL_V / STEPS),
-  quadPt((CELL_U + 1) / STEPS, CELL_V / STEPS),
-  quadPt((CELL_U + 1) / STEPS, (CELL_V + 1) / STEPS),
-  quadPt(CELL_U / STEPS, (CELL_V + 1) / STEPS),
-].map(([x, y]) => `${x},${y}`).join(' ')
-const CELL_TOP = quadPt((CELL_U + 0.5) / STEPS, CELL_V / STEPS)
-const OUTER_TARGET = quadPt(1, 0.24)
-const OUTER_POLY = [QL, QT, QR, QB].map(([x, y]) => `${x},${y}`).join(' ')
+type Line = { x1: number; y1: number; x2: number; y2: number; x3: number; y3: number }
 
 function sprite(id: number, layer: 'raw' | 'ndvi') {
   const sheet = Math.floor(id / 100), k = id % 100, c = k % 10, r = Math.floor(k / 10)
@@ -62,9 +33,33 @@ export function Hero() {
   const [hover, setHover] = useState(-1)
   const [still, setStill] = useState(false)
   const [phase, setPhase] = useState<0 | 1 | 2>(0)
+  const stage = useRef<HTMLDivElement>(null)
+  const leftRule = useRef<HTMLDivElement>(null)
+  const rightRule = useRef<HTMLDivElement>(null)
+  const cellTile = useRef<HTMLDivElement>(null)
+  const edgeTile = useRef<HTMLDivElement>(null)
+  const [leaders, setLeaders] = useState<Line[]>([])
 
   const cols = narrow ? 4 : 9
   const rows = narrow ? 6 : 5
+  // the red highlighted grid square and the outer-edge square the satellite callout points at
+  const cellIndex = cols + 2
+  const edgeIndex = cols - 1
+
+  // leader lines from each callout's rule to its grid square, measured from the projected 3D tiles
+  const measure = useCallback(() => {
+    const st = stage.current?.getBoundingClientRect()
+    const lr = leftRule.current?.getBoundingClientRect()
+    const rr = rightRule.current?.getBoundingClientRect()
+    const ct = cellTile.current?.getBoundingClientRect()
+    const et = edgeTile.current?.getBoundingClientRect()
+    if (!st || !lr || !rr || !ct || !et || !lr.width) return
+    const r = (n: number) => Math.round(n)
+    setLeaders([
+      { x1: r(lr.left - st.left), y1: r(lr.top - st.top), x2: r(lr.right - st.left), y2: r(lr.top - st.top), x3: r(ct.left + ct.width / 2 - st.left), y3: r(ct.top + ct.height / 2 - st.top) },
+      { x1: r(rr.right - st.left), y1: r(rr.top - st.top), x2: r(rr.left - st.left), y2: r(rr.top - st.top), x3: r(et.left + et.width / 2 - st.left), y3: r(et.top + et.height / 2 - st.top) },
+    ])
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 720px)')
@@ -75,8 +70,8 @@ export function Hero() {
     return () => mq.removeEventListener('change', on)
   }, [])
 
-  // scroll progress → --z (0 = sunlit aerial canopy + 30 m satellite grid, 1 = zoomed into drone frames)
-  //                → --q (1 = raw drone frames scattered in 3D, 0 = laid flat in flight order, processed to NDVI)
+  // scroll progress → --z (0 = forest texture under an empty grid, 1 = every grid square filled with its drone frame)
+  //                → --q (1 = grid tilted in 3D, 0 = laid flat facing the viewer, processed to NDVI)
   useEffect(() => {
     const el = section.current
     if (!el) return
@@ -92,11 +87,12 @@ export function Hero() {
       const r = el.getBoundingClientRect()
       const span = Math.max(1, el.offsetHeight - window.innerHeight)
       const p = Math.min(1, Math.max(0, -r.top / (span * 0.9)))
-      const z = smoothstep((p - 0.02) / 0.44)
-      const q = 1 - smoothstep((p - 0.34) / 0.56)
+      const z = smoothstep((p - 0.04) / 0.4)
+      const q = 1 - smoothstep((p - 0.44) / 0.5)
       el.style.setProperty('--z', z.toFixed(4))
       el.style.setProperty('--q', q.toFixed(4))
-      const nextPhase: 0 | 1 | 2 = p < 0.28 ? 0 : p < 0.68 ? 1 : 2
+      if (z === 0) measure()
+      const nextPhase: 0 | 1 | 2 = p < 0.2 ? 0 : p < 0.62 ? 1 : 2
       setPhase((prev) => (prev === nextPhase ? prev : nextPhase))
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
@@ -104,7 +100,14 @@ export function Hero() {
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf) }
-  }, [narrow])
+  }, [narrow, measure])
+
+  useEffect(() => {
+    if (!survey) return
+    const id = requestAnimationFrame(measure)
+    document.fonts?.ready.then(measure)
+    return () => cancelAnimationFrame(id)
+  }, [survey, narrow, measure])
 
   // advance the clips while the hero is on screen
   useEffect(() => {
@@ -119,7 +122,7 @@ export function Hero() {
     return () => { io.disconnect(); clearInterval(id) }
   }, [])
 
-  // tiles: clip start frames in flight order, plus a scatter pose for each
+  // tiles: one clip per grid square in flight order; frames fill the grid along its diagonal
   const tiles = useMemo(() => {
     if (!survey) return []
     const ids = survey.photos.map((p) => p[0]).sort((a, b) => a - b)
@@ -127,14 +130,11 @@ export function Hero() {
     const rnd = rng(11)
     return Array.from({ length: n }, (_, i) => {
       const start = Math.floor((i / n) * (ids.length - CLIP))
+      const c = i % cols, r = Math.floor(i / cols)
       return {
         frames: ids.slice(start, start + CLIP),
         phase: Math.floor(rnd() * 3),
-        dx: (rnd() - 0.5) * 70,
-        dy: (rnd() - 0.5) * 90,
-        dz: rnd() * 90,
-        rz: (rnd() - 0.5) * 26,
-        t: 0.25 + (i / n) * 0.45 + rnd() * 0.12,
+        t: ((c + r) / (cols + rows - 2)) * 0.42 + rnd() * 0.06,
       }
     })
   }, [survey, cols, rows])
@@ -189,147 +189,86 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="hero-stage relative min-h-0 flex-1 pb-11">
-          {/* Layer 1: FireSat-style rounded sunlit aerial canopy + borderless callouts & diagonal leader lines */}
-          <div className="hero-aerial-card pointer-events-none absolute inset-x-0 inset-y-0 z-10 flex items-center justify-center gutter pb-11">
-            <div className="shell relative h-full max-h-[540px] w-full overflow-hidden rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.65)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/forest-canopy.jpg"
-                alt="Sunlit aerial forest canopy showing a 30 m Landsat pixel subdivided into 400 cells of 1.5 m"
-                className="size-full object-cover object-center brightness-[0.92] contrast-[1.06] saturate-[1.12]"
-              />
+        <div ref={stage} className="hero-stage relative min-h-0 flex-1 pb-11">
+          <p className="sr-only">
+            A grid laid over a forest. Each square is one TensorForest drone frame, far finer than a 30 by 30 metre Landsat pixel. Scrolling fills every square with its frame, then lays the grid flat as an NDVI map.
+          </p>
 
-              {/* Subtle top scrim only, keeping the sunlit green forest bright and vivid */}
-              <div
-                aria-hidden
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, rgba(10,18,10,0.52) 0%, rgba(10,18,10,0.16) 34%, rgba(10,18,10,0.04) 68%, rgba(10,18,10,0.22) 100%)',
-                }}
-              />
-
-              {/* Unified scalable SVG: 20x20 perspective grid + FireSat-style borderless typography & 45° leader lines */}
-              <svg
-                viewBox="0 0 1200 580"
-                preserveAspectRatio="xMidYMid meet"
-                className="absolute inset-0 size-full"
-                role="img"
-                aria-label="TensorForest maps 1.5 by 1.5 metre cells, 1/400th the area of a 30 by 30 metre Landsat satellite pixel"
-              >
-                <defs>
-                  <filter id="tf-shadow" x="-10%" y="-10%" width="120%" height="120%">
-                    <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#000000" floodOpacity="0.48" />
-                  </filter>
-                </defs>
-
-                {/* Inner 20 x 20 grid lines */}
-                <g stroke="rgba(255,255,255,0.44)" strokeWidth="1">
-                  {U_LINES.map(([a, b], i) => (
-                    <line key={`u-${i}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
-                  ))}
-                  {V_LINES.map(([a, b], i) => (
-                    <line key={`v-${i}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />
-                  ))}
-                </g>
-
-                {/* Outer 30 x 30 m Landsat pixel perimeter */}
-                <polygon points={OUTER_POLY} fill="rgba(8,14,8,0.08)" stroke="#ffffff" strokeWidth="2.6" />
-
-                {/* Single highlighted 1.5 x 1.5 m TensorForest cell */}
-                <polygon points={CELL_POLY} fill="#d93829" stroke="#ffffff" strokeWidth="2.2" />
-
-                {/* Left callout: TensorForest (borderless display type + underline + diagonal leader to red cell) */}
-                <g className="hidden sm:block" filter="url(#tf-shadow)">
-                  <text x="48" y="84" fill="#ffffff" fontSize="50" fontWeight="600" letterSpacing="-1.4" fontFamily="var(--font-sans), sans-serif">
-                    TensorForest
-                  </text>
-                  <polyline points={`48,104 330,104 ${CELL_TOP[0]},${CELL_TOP[1]}`} fill="none" stroke="#ffffff" strokeWidth="2.2" />
-                  <text x="48" y="138" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    Maps canopy at 1/400th
-                  </text>
-                  <text x="48" y="166" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    the size of Landsat pixels,
-                  </text>
-                  <text x="48" y="194" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    down to
-                  </text>
-                  <rect x="128" y="173" width="118" height="27" rx="4" fill="#d93829" />
-                  <text x="187" y="192" textAnchor="middle" fill="#ffffff" fontSize="17" fontWeight="600" fontFamily="var(--font-mono), monospace">
-                    1.5 × 1.5 m
-                  </text>
-                  <text x="254" y="194" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    cells.
-                  </text>
-                </g>
-
-                {/* Right callout: Public Satellites (borderless type + underline + diagonal leader to outer perimeter) */}
-                <g className="hidden sm:block" filter="url(#tf-shadow)">
-                  <text x="908" y="68" fill="#ffffff" fontSize="28" fontWeight="600" letterSpacing="-0.6" fontFamily="var(--font-sans), sans-serif">
-                    Public Satellites
-                  </text>
-                  <text x="908" y="95" fill="rgba(255,255,255,0.9)" fontSize="20" fontWeight="500" fontFamily="var(--font-sans), sans-serif">
-                    Landsat imagery
-                  </text>
-                  <polyline points={`1148,110 908,110 ${OUTER_TARGET[0]},${OUTER_TARGET[1]}`} fill="none" stroke="#ffffff" strokeWidth="2.2" />
-                  <text x="908" y="142" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    Sees forests at
-                  </text>
-                  <rect x="908" y="153" width="108" height="27" rx="4" fill="#ffffff" />
-                  <text x="962" y="172" textAnchor="middle" fill="#090B09" fontSize="17" fontWeight="600" fontFamily="var(--font-mono), monospace">
-                    30 × 30 m
-                  </text>
-                  <text x="1024" y="173" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    per pixel,
-                  </text>
-                  <text x="908" y="202" fill="#ffffff" fontSize="20" fontWeight="400" fontFamily="var(--font-sans), sans-serif">
-                    averaging dozens of trees.
-                  </text>
-                </g>
-              </svg>
-
-              {/* Legible HTML callouts on small phones where scaled SVG text would drop below 10px */}
-              <div className="pointer-events-none absolute inset-x-3 top-3 grid grid-cols-2 gap-2 sm:hidden">
-                <div className="rounded-lg bg-night/70 px-2.5 py-2 backdrop-blur-sm">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[12px] font-semibold text-white">TensorForest</span>
-                    <span className="rounded bg-[#d93829] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-white">1.5 × 1.5 m</span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-white/90">1/400th of a Landsat pixel.</p>
+          {/* FireSat-style callouts with leader lines into the grid */}
+          <div className="hero-callouts pointer-events-none absolute inset-0 z-20" aria-hidden>
+            <div className="gutter absolute inset-x-0 top-[3%] hidden sm:block [@media(max-height:560px)]:hidden">
+              <div className="shell flex items-start justify-between">
+                <div className="max-w-[290px] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">
+                  <div className="text-[clamp(30px,3.4vw,46px)] font-semibold leading-none tracking-[-0.03em] text-white">TensorForest</div>
+                  <div ref={leftRule} className="mt-3 h-0 w-full" />
+                  <p className="mt-4 text-[clamp(14px,1.3vw,17px)] leading-snug text-white/90">
+                    Each square is one of our drone frames, sharp enough to see individual tree crowns.
+                  </p>
                 </div>
-                <div className="rounded-lg bg-night/70 px-2.5 py-2 backdrop-blur-sm">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[12px] font-semibold text-white">Landsat</span>
-                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-night">30 × 30 m</span>
-                  </div>
-                  <p className="mt-1 text-[11px] leading-snug text-white/90">Averages dozens of trees.</p>
+                <div className="max-w-[270px] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">
+                  <div className="text-[clamp(20px,1.9vw,26px)] font-semibold leading-tight tracking-[-0.02em] text-white">Public Satellites</div>
+                  <div className="text-[clamp(14px,1.3vw,17px)] text-white/75">Landsat imagery</div>
+                  <div ref={rightRule} className="-ml-16 mt-3 h-0 w-[calc(100%+4rem)]" />
+                  <p className="mt-4 text-[clamp(14px,1.3vw,17px)] leading-snug text-white/90">
+                    Sees forests at{' '}
+                    <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-night [text-shadow:none]">30 × 30 m</span>{' '}
+                    per pixel, averaging dozens of trees.
+                  </p>
                 </div>
+              </div>
+            </div>
+            <svg className="absolute inset-0 hidden size-full sm:block [@media(max-height:560px)]:hidden" fill="none" stroke="#fff" strokeWidth="1.5">
+              {leaders.map((l, i) => (
+                <polyline key={i} points={`${l.x1},${l.y1} ${l.x2},${l.y2} ${l.x3},${l.y3}`} />
+              ))}
+              {leaders.map((l, i) => (
+                <circle key={`d-${i}`} cx={l.x3} cy={l.y3} r="3" fill="#fff" stroke="none" />
+              ))}
+            </svg>
+
+            {/* phones: compact labels instead of leader lines */}
+            <div className="gutter absolute inset-x-0 top-2 grid grid-cols-2 gap-2 sm:hidden">
+              <div className="rounded-lg bg-white/[0.06] px-2.5 py-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-block size-2.5 rounded-[2px] bg-[#d93829]" />
+                  <span className="text-[12.5px] font-semibold text-white">TensorForest</span>
+                </div>
+                <p className="mt-1 text-[11.5px] leading-snug text-white/80">Each square is one drone frame.</p>
+              </div>
+              <div className="rounded-lg bg-white/[0.06] px-2.5 py-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12.5px] font-semibold text-white">Landsat</span>
+                  <span className="rounded bg-white px-1 py-px font-mono text-[10.5px] font-semibold text-night">30 × 30 m</span>
+                </div>
+                <p className="mt-1 text-[11.5px] leading-snug text-white/80">Averages dozens of trees.</p>
               </div>
             </div>
           </div>
 
-          {/* Layer 2: Real Oakville drone survey tiles emerging from the same 3D plane and settling into NDVI */}
+          {/* One grid: forest texture + cell lines first, then each cell fills with its real survey frame, then NDVI */}
           <div
-            className="hero-plane relative z-10"
+            className="hero-plane z-10"
             style={{
               gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
               pointerEvents: phase === 0 ? 'none' : 'auto',
             }}
             aria-hidden
           >
+            <div className="hero-texture" />
             {tiles.map((t, i) => {
               const id = t.frames[Math.floor((step + t.phase) / 3) % t.frames.length]
               return (
                 <div
                   key={i}
+                  ref={i === cellIndex ? cellTile : i === edgeIndex ? edgeTile : undefined}
                   className="hero-tile"
                   onPointerEnter={() => setHover(i)}
                   onPointerLeave={() => setHover(-1)}
-                  style={{ ['--dx' as string]: `${t.dx}px`, ['--dy' as string]: `${t.dy}px`, ['--dz' as string]: `${t.dz}px`, ['--rz' as string]: `${t.rz}deg`, ['--t' as string]: t.t }}
+                  style={{ ['--t' as string]: t.t }}
                 >
-                  <div className="frame-tile absolute inset-0" style={sprite(id, 'raw')} />
+                  <div className="frame-tile hero-raw absolute inset-0" style={sprite(id, 'raw')} />
                   <div className={`frame-tile absolute inset-0 ${hover === i ? '' : 'hero-ndvi'}`} style={{ ...sprite(id, 'ndvi'), opacity: hover === i ? 0 : undefined }} />
+                  {i === cellIndex && <div className="hero-cell absolute inset-0" />}
                 </div>
               )
             })}
@@ -339,12 +278,12 @@ export function Hero() {
           <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-20 gutter">
             <div className="shell flex items-center justify-between font-mono text-[11.5px] tracking-[0.04em]">
               <div className="flex items-center gap-4 sm:gap-6">
-                <span className={phase === 0 ? 'text-white' : 'text-white/40'}>01 Satellite 30 m</span>
+                <span className={phase === 0 ? 'text-white' : 'text-white/40'}>01 Survey grid</span>
                 <span className={phase === 1 ? 'text-white' : 'text-white/40'}>02 Drone frames</span>
                 <span className={phase === 2 ? 'text-white' : 'text-white/40'}>03 NDVI map</span>
               </div>
               {phase === 0 && !still && (
-                <span className="hidden text-white/65 sm:inline">Scroll to zoom into drone frames ↓</span>
+                <span className="hidden text-white/65 sm:inline">Scroll to fill the grid with drone frames ↓</span>
               )}
             </div>
           </div>
