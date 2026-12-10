@@ -17,9 +17,9 @@ export function Nav() {
   }, [])
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'border-b border-night-line bg-night/95 backdrop-blur-sm' : 'bg-transparent'}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'border-b border-line bg-white/95 backdrop-blur-sm' : 'bg-transparent'}`}
     >
-      <nav className="gutter flex h-14 items-center justify-between text-night-ink">
+      <nav className="gutter flex h-14 items-center justify-between text-ink">
         <a href="#top" className="text-[15px] font-medium tracking-tight" aria-label="TensorForest home">
           TensorForest
         </a>
@@ -28,7 +28,7 @@ export function Nav() {
             <a
               key={h}
               href={h}
-              className={`${h.startsWith('#') ? 'hidden sm:block' : 'block'} rounded-md px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink`}
+              className={`${h.startsWith('#') ? 'hidden sm:block' : 'block'} rounded-md px-3 py-1.5 text-mute transition-colors hover:text-ink`}
             >
               {l}
             </a>

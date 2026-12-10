@@ -38,6 +38,7 @@ export function Hero() {
   const rightRule = useRef<HTMLDivElement>(null)
   const cellTile = useRef<HTMLDivElement>(null)
   const edgeTile = useRef<HTMLDivElement>(null)
+  const ground = useRef<HTMLDivElement>(null)
   const [leaders, setLeaders] = useState<Line[]>([])
 
   const cols = narrow ? 4 : 9
@@ -86,6 +87,17 @@ export function Hero() {
 
   // leader lines from each callout's rule to its grid square, measured from the projected 3D tiles
   const measure = useCallback(() => {
+    // forest-ground.jpg is a 5 × 5 mirrored tiling of forest-nadir.jpg; line its centre-bottom tile
+    // (column 2, row 3) up with the texture under the grid so the forest runs past the grid seamlessly
+    const g = ground.current
+    const pl = g?.parentElement
+    if (g && pl) {
+      const W = pl.offsetWidth, H = pl.offsetHeight
+      const tw = W / H > 4 / 3 ? W : (H * 4) / 3
+      const th = (tw * 3) / 4
+      g.style.backgroundSize = `${5 * tw}px ${5 * th}px`
+      g.style.backgroundPosition = `${2 * W + (W - tw) / 2 - 2 * tw}px ${3 * H + (H - th) / 2 - 3 * th}px`
+    }
     const st = stage.current?.getBoundingClientRect()
     const lr = leftRule.current?.getBoundingClientRect()
     const rr = rightRule.current?.getBoundingClientRect()
@@ -114,9 +126,9 @@ export function Hero() {
     const el = section.current
     if (!el) return
     if (prefersReducedMotion()) {
-      el.style.setProperty('--z', '1')
-      el.style.setProperty('--q', '0')
-      setPhase(2)
+      el.style.setProperty('--z', '0')
+      el.style.setProperty('--q', '1')
+      setPhase(0)
       return
     }
     let raf = 0
@@ -181,7 +193,7 @@ export function Hero() {
     <section
       id="top"
       ref={section}
-      className="relative bg-night text-night-ink"
+      className="relative bg-white text-ink"
       style={{ height: still ? 'auto' : narrow ? '230svh' : '290svh' }}
     >
       <div className={`${still ? 'min-h-[100svh]' : 'sticky top-0 h-[100svh]'} flex flex-col overflow-hidden`}>
@@ -189,12 +201,12 @@ export function Hero() {
           <h1 className="text-[clamp(28px,3.4vw,46px)] font-medium leading-[1.08] tracking-[-0.025em] text-balance">
             Drones that map forests
           </h1>
-          <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[14.5px] text-night-ink">
+          <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[14.5px] text-ink">
             <a
               href="https://shayaanazeem.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-night-line underline-offset-4 transition-colors hover:decoration-night-ink"
+              className="underline decoration-line underline-offset-4 transition-colors hover:decoration-ink"
             >
               Shayaan Azeem
             </a>
@@ -202,7 +214,7 @@ export function Hero() {
               href="https://rohanth.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-night-line underline-offset-4 transition-colors hover:decoration-night-ink"
+              className="underline decoration-line underline-offset-4 transition-colors hover:decoration-ink"
             >
               Rohanth Marem
             </a>
@@ -210,14 +222,16 @@ export function Hero() {
           </div>
         </div>
 
-        <div ref={stage} className="hero-stage relative min-h-0 flex-1 pb-6">
+        <div className="gutter flex min-h-0 flex-1 flex-col pb-5 pt-3">
+        <div ref={stage} className="hero-stage hero-figure relative min-h-0 flex-1">
+          <div className="hero-shade pointer-events-none absolute inset-0 z-[15]" />
           <p className="sr-only">
             A grid laid over a forest. On the left half each square is sharp, as TensorForest's drone sees it; on the right half each square is a single averaged colour, as a 30 by 30 metre Landsat pixel sees it. Scrolling fills every square with a real drone frame, then lays the grid flat as an NDVI map.
           </p>
 
           {/* FireSat-style callouts with leader lines into the grid */}
           <div className="hero-callouts pointer-events-none absolute inset-0 z-20" aria-hidden>
-            <div className="gutter absolute inset-x-0 top-[3%] hidden sm:block [@media(max-height:560px)]:hidden">
+            <div className="absolute inset-x-0 top-[5%] hidden px-[4%] sm:block [@media(max-height:560px)]:hidden">
               <div className="shell flex items-start justify-between">
                 <div className="max-w-[290px] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">
                   <div className="text-[clamp(30px,3.4vw,46px)] font-semibold leading-none tracking-[-0.03em] text-white">TensorForest</div>
@@ -250,15 +264,15 @@ export function Hero() {
             </svg>
 
             {/* phones: compact labels instead of leader lines */}
-            <div className="gutter absolute inset-x-0 top-2 grid grid-cols-2 gap-2 sm:hidden">
-              <div className="rounded-lg bg-white/[0.06] px-2.5 py-2">
+            <div className="absolute inset-x-0 top-2.5 grid grid-cols-2 gap-2 px-2.5 sm:hidden">
+              <div className="rounded-lg bg-black/45 px-2.5 py-2 backdrop-blur-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="inline-block size-2.5 rounded-[2px] border-2 border-[#e0442f]" />
                   <span className="text-[12.5px] font-semibold text-white">TensorForest</span>
                 </div>
                 <p className="mt-1 text-[11.5px] leading-snug text-white/80">Sharp frames, down to single tree crowns.</p>
               </div>
-              <div className="rounded-lg bg-white/[0.06] px-2.5 py-2">
+              <div className="rounded-lg bg-black/45 px-2.5 py-2 backdrop-blur-sm">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[12.5px] font-semibold text-white">Landsat</span>
                   <span className="rounded bg-white px-1 py-px text-[10.5px] font-semibold text-night">30 × 30 m</span>
@@ -277,6 +291,7 @@ export function Hero() {
             }}
             aria-hidden
           >
+            <div ref={ground} className="hero-ground" />
             <div className="hero-texture" />
             {tiles.map((t, i) => {
               const id = t.frames[Math.floor((step + t.phase) / 3) % t.frames.length]
@@ -299,6 +314,7 @@ export function Hero() {
             })}
           </div>
 
+        </div>
         </div>
       </div>
     </section>

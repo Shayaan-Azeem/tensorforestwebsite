@@ -91,7 +91,7 @@
 
 @layer base {
   * { @apply border-border; min-width: 0; }
-  html { scroll-behavior: smooth; background: var(--night); }
+  html { scroll-behavior: smooth; background: #fff; }
   body {
     background: var(--paper);
     color: var(--ink);
@@ -135,11 +135,31 @@
   transform: translateY(calc(var(--k) * 1%)) rotateX(calc(var(--k) * 54deg)) rotateZ(calc(var(--k) * -18deg)) scale(calc(1 - var(--k) * 0.17));
   will-change: transform;
 }
+.hero-figure {
+  border-radius: 18px;
+  background: #0d120d;
+  isolation: isolate;
+}
+
+.hero-ground {
+  position: absolute;
+  inset: -300% -200% -100%;
+  pointer-events: none;
+  background: url(/images/forest-ground.jpg) no-repeat;
+  opacity: calc(1 - clamp(0, (var(--a) - 0.1) / 0.5, 1));
+}
+
+.hero-shade {
+  background: linear-gradient(to bottom, rgba(4, 8, 4, 0.55), rgba(4, 8, 4, 0) 42%),
+    radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.35) 100%);
+  opacity: calc(1 - clamp(0, var(--z, 0) * 2, 1));
+}
+
 .hero-texture {
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: url(/images/forest-nadir.jpg) center / cover no-repeat;
   opacity: calc(1 - clamp(0, (var(--a) - 0.3) / 0.55, 1));
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, calc(1 - var(--a))), 0 40px 90px rgba(0, 0, 0, calc(0.6 * (1 - var(--a))));
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, calc(1 - var(--a)));
 }
 .hero-tile { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: calc(var(--a) * 6px); }
 .hero-tile::after {
