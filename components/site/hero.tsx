@@ -196,7 +196,7 @@ export function Hero() {
 
           {/* FireSat-style callouts with leader lines into the grid */}
           <div className="hero-callouts pointer-events-none absolute inset-0 z-20" aria-hidden>
-            <div className="gutter absolute inset-x-0 top-[3%] hidden sm:block">
+            <div className="gutter absolute inset-x-0 top-[3%] hidden sm:block [@media(max-height:560px)]:hidden">
               <div className="shell flex items-start justify-between">
                 <div className="max-w-[290px] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]">
                   <div className="text-[clamp(30px,3.4vw,46px)] font-semibold leading-none tracking-[-0.03em] text-white">TensorForest</div>
@@ -217,7 +217,7 @@ export function Hero() {
                 </div>
               </div>
             </div>
-            <svg className="absolute inset-0 hidden size-full sm:block" fill="none" stroke="#fff" strokeWidth="1.5">
+            <svg className="absolute inset-0 hidden size-full sm:block [@media(max-height:560px)]:hidden" fill="none" stroke="#fff" strokeWidth="1.5">
               {leaders.map((l, i) => (
                 <polyline key={i} points={`${l.x1},${l.y1} ${l.x2},${l.y2} ${l.x3},${l.y3}`} />
               ))}
