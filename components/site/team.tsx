@@ -10,19 +10,19 @@ const SUPPORTERS: [string, string][] = [
 
 export function Team() {
   return (
-    <section id="team" className="bg-night text-night-ink">
+    <section id="team" className="bg-white text-ink">
       <div className="gutter py-16 md:py-20">
         <div className="shell">
-          <p className="max-w-[60ch] text-[17px] leading-relaxed text-night-mute">
+          <p className="max-w-[60ch] text-[17px] leading-relaxed text-mute">
             TensorForest is{' '}
-            <a href="https://shayaanazeem.com" target="_blank" rel="noopener noreferrer" className="text-night-ink underline decoration-night-line underline-offset-4 hover:decoration-night-ink">Shayaan Azeem</a>,{' '}
-            <a href="https://rohanth.com" target="_blank" rel="noopener noreferrer" className="text-night-ink underline decoration-night-line underline-offset-4 hover:decoration-night-ink">Rohanth Marem</a>{' '}
+            <a href="https://shayaanazeem.com" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">Shayaan Azeem</a>,{' '}
+            <a href="https://rohanth.com" target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">Rohanth Marem</a>{' '}
             and Arnnav Kudale. If you manage land, have a dataset, or want to talk drones, email{' '}
-            <a href="mailto:tensorforest.team@gmail.com" className="text-night-ink underline underline-offset-4 hover:opacity-80">tensorforest.team@gmail.com</a>.
+            <a href="mailto:tensorforest.team@gmail.com" className="text-ink underline underline-offset-4 hover:opacity-80">tensorforest.team@gmail.com</a>.
           </p>
 
-          <div className="mt-12 border-t border-night-line pt-8">
-            <p className="text-[13.5px] text-night-mute">Supported by</p>
+          <div className="mt-12 border-t border-line pt-8">
+            <p className="text-[13.5px] text-mute">Supported by</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-6">
               {SUPPORTERS.map(([src, alt]) => (
                 <Image
@@ -31,19 +31,19 @@ export function Team() {
                   alt={alt}
                   width={140}
                   height={40}
-                  className="h-7 w-auto object-contain brightness-0 invert opacity-70 transition-opacity hover:opacity-100 md:h-8"
+                  className="h-7 w-auto object-contain brightness-0 opacity-55 transition-opacity hover:opacity-100 md:h-8"
                 />
               ))}
             </div>
           </div>
 
-          <footer className="mt-20 flex flex-wrap items-center justify-between gap-3 border-t border-night-line pt-6 text-[13px] text-night-mute">
+          <footer className="mt-20 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-[13px] text-mute">
             <span>© {new Date().getFullYear()} TensorForest</span>
             <a
               href="https://github.com/TensorForest"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 transition-colors hover:text-night-ink"
+              className="inline-flex items-center gap-2 transition-colors hover:text-ink"
               aria-label="TensorForest on GitHub"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden>
