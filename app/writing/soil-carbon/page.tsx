@@ -2,20 +2,36 @@ import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/ar
 import { ImportanceFigure, LeaderboardFigure, MapFigure, SamplesFigure, ScatterFigure, TileWallFigure } from '@/components/article/figures'
 import { AblationChart, CarbonByLatitude, DepthFigure } from "@/components/article/charts"
 
-export const metadata = { title: 'Predicting peatland carbon from space | TensorForest' }
+export const metadata = {
+  title: 'Predicting peatland carbon from space | TensorForest',
+  description: 'Terraformer: a 5.2M parameter U-Net and transformer trained on Landsat 8 and elevation across 2,791 Canadian peatland sites, validated on held out 3 degree spatial blocks.',
+  openGraph: {
+    title: 'Predicting peatland carbon from space | TensorForest',
+    description: 'Terraformer: a 5.2M parameter U-Net and transformer trained on Landsat 8 and elevation across 2,791 Canadian peatland sites, validated on held out 3 degree spatial blocks.',
+    images: ['/writing/soil.jpg'],
+  },
+}
 
 export default function Page() {
   return (
     <Article
+      chapter="Part 04 of 04"
       title="Predicting peatland carbon from space"
       subtitle="Terraformer · 2,791 sites across Canada"
-      team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
+      team={['Shayaan Azeem', 'Rohanth Marem', 'Arnnav Kudale']}
       lead={<TileWallFigure />}
       overview={
         <>
           Peatlands lock away massive amounts of carbon underground, where satellites can’t see directly. We built a model called Terraformer to predict soil carbon at two depths across Canada from Landsat imagery and terrain, and only tested it on regions it had never seen. Here’s what worked, what surprised us, and the bugs we ran into along the way.
         </>
       }
+      findings={[
+        ['2,791', '16 km peatland sites across Canada'],
+        ['0.62', 'Ensemble pixel R² (0 to 100 cm)'],
+        ['0.70', 'Ensemble tile mean R²'],
+        ['0.88', 'Out of fold Spearman correlation'],
+      ]}
+      prev={{ href: '/writing/fire', title: 'From fuel map to fire model' }}
     >
       <P>
         Our drone measures trees above the surface. In peatlands, most of the carbon is underground. We wanted to see how well a model can estimate those below-ground stocks across the whole country using public satellite imagery and elevation data.

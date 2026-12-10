@@ -2,20 +2,35 @@ import { Article, Figure, H2, H3, List, Numbers, P, Pair } from '@/components/ar
 import { CompareFigure, DroneFigure } from '@/components/article/figures'
 import { DataFlow } from "@/components/article/charts"
 
-export const metadata = { title: 'How the drone works | TensorForest' }
+export const metadata = {
+  title: 'How the drone works | TensorForest',
+  description: 'Prototype 3 hardware architecture: a prebuilt carbon quad, full spectrum GoPro HERO7, downward single point LiDAR, and Raspberry Pi logger.',
+  openGraph: {
+    title: 'How the drone works | TensorForest',
+    description: 'Prototype 3 hardware architecture: a prebuilt carbon quad, full spectrum GoPro HERO7, downward single point LiDAR, and Raspberry Pi logger.',
+    images: ['/drones/v3.png'],
+  },
+}
 
 export default function Page() {
   return (
     <Article
+      chapter="Part 01 of 04"
       title="How the drone works"
       subtitle="Prototype 3, flown December 2024"
-      team={['Arnnav Kudale', 'Shayaan Azeem', 'Rohanth Marem']}
+      team={['Shayaan Azeem', 'Rohanth Marem', 'Arnnav Kudale']}
       lead={<img src="/drones/v3.png" alt="TensorForest prototype 3 quadcopter" className="block aspect-[16/10] w-full bg-paper object-cover" />}
       overview={
         <>
-          Prototype 3 is the third drone we built. It carries a single-point downward LiDAR and a modified full-spectrum GoPro, with a Raspberry Pi logging sensor readings against ArduPilot telemetry. Here’s how the hardware fits together, why we dropped onboard ML after crashing prototype 2, and what we’d fix next.
+          Prototype 3 is the third drone we built. It carries a single point downward LiDAR and a modified full spectrum GoPro, with a Raspberry Pi logging sensor readings against ArduPilot telemetry. Here’s how the hardware fits together, why we dropped onboard ML after crashing prototype 2, and what we’d fix next.
         </>
       }
+      findings={[
+        ['3', 'Hardware prototypes built'],
+        ['584 / 592', 'Usable LiDAR log rows'],
+        ['1 s', 'GPS track clock offset'],
+        ['4.6 m', 'Median camera to log agreement'],
+      ]}
       next={{ href: '/writing/lidar-ndvi', title: 'What the LiDAR and NDVI showed' }}
     >
       <P>

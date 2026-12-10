@@ -1,7 +1,15 @@
 import Link from 'next/link'
 import { ARTICLES } from '@/lib/articles'
 
-export const metadata = { title: 'Writing | TensorForest' }
+export const metadata = {
+  title: 'Writing | TensorForest',
+  description: 'Four part technical writeup covering our drone hardware, the December 2024 Oakville LiDAR and NDVI survey, the fire spread model, and Terraformer peatland carbon predictions.',
+  openGraph: {
+    title: 'Writing | TensorForest',
+    description: 'Four part technical writeup covering our drone hardware, the December 2024 Oakville LiDAR and NDVI survey, the fire spread model, and Terraformer peatland carbon predictions.',
+    images: ['/writing/placed.jpg'],
+  },
+}
 
 export default function Writing() {
   return (
@@ -13,11 +21,12 @@ export default function Writing() {
         <ul className="mt-14 border-t border-line">
           {ARTICLES.map((a) => (
             <li key={a.slug} className="border-b border-line">
-              <Link href={`/writing/${a.slug}`} className="group grid gap-4 py-6 sm:grid-cols-[minmax(0,1fr)_140px] sm:items-center">
+              <Link href={`/writing/${a.slug}`} className="group grid gap-4 py-6 sm:grid-cols-[36px_minmax(0,1fr)_140px] sm:items-center">
+                <span className="font-mono text-[13px] text-mute">{a.num}</span>
                 <div>
                   <h2 className="text-[20px] font-medium tracking-[-0.015em] group-hover:underline group-hover:underline-offset-4">{a.title}</h2>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-mute">{a.blurb}</p>
-                  <p className="mt-2 text-[13px] text-mute">{a.sub}</p>
+                  <p className="mt-2 font-mono text-[12px] text-mute">{a.stat}</p>
                 </div>
                 <div className="hidden aspect-[4/3] overflow-hidden bg-paper sm:block">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

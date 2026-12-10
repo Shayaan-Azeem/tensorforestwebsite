@@ -1,9 +1,9 @@
 'use client'
 
-import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
 const LINKS = [
+  ['Overview', '#overview'],
   ['Writing', '/writing'],
 ]
 
@@ -17,22 +17,25 @@ export function Nav() {
   }, [])
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'border-b border-night-line bg-night' : 'bg-transparent'}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'border-b border-night-line bg-night/95 backdrop-blur-sm' : 'bg-transparent'}`}
     >
       <nav className="gutter flex h-14 items-center justify-between text-night-ink">
-        <a href="#top" className="flex items-center gap-2.5" aria-label="TensorForest home">
-          <Image src="/images/tensorforest-logo.png" alt="" width={28} height={28} className="invert" priority />
-          <span className="text-[15px] font-medium tracking-tight">TensorForest</span>
+        <a href="#top" className="text-[15px] font-medium tracking-tight" aria-label="TensorForest home">
+          TensorForest
         </a>
         <div className="flex items-center gap-1 text-[13.5px]">
           {LINKS.map(([l, h]) => (
-            <a key={h} href={h} className="hidden px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink sm:block">
+            <a
+              key={h}
+              href={h}
+              className={`${h.startsWith('#') ? 'hidden sm:block' : 'block'} rounded-md px-3 py-1.5 text-night-mute transition-colors hover:text-night-ink`}
+            >
               {l}
             </a>
           ))}
           <a
             href="mailto:tensorforest.team@gmail.com"
-            className="ml-2 bg-night-ink px-3.5 py-1.5 font-medium text-night transition-opacity hover:opacity-85"
+            className="ml-2 rounded-lg bg-night-ink px-3.5 py-1.5 font-medium text-night transition-opacity hover:opacity-85"
           >
             Email us
           </a>
