@@ -120,60 +120,61 @@
 .seg button:focus-visible { outline: 2px solid var(--laser); outline-offset: 1px; }
 .on-night { --seg-line: var(--night-line); --seg-bg: rgba(9, 11, 9, 0.7); --seg-mute: var(--night-mute); --seg-ink: var(--night-ink); --seg-on: var(--night); }
 
-/* hero: one 3D grid whose cells are the survey tiles. Forest texture + grid lines → drone frames fill each cell → plane lays flat as NDVI */
+/* hero: one 3D grid of real 15 m squares over the Dec 11 site, set in a three.js forest (hero-forest.ts).
+   --z: zoom in + lay flat. --p: scroll progress; each tile staggers by --t:
+   pink flash into the drone orthophoto → flickering survey frames → NDVI.
+   hero-forest.ts mirrors the perspective below; change both together. */
 .frame-tile { background-repeat: no-repeat; background-size: 1000% 1000%; }
-.hero-stage { perspective: 1500px; perspective-origin: 50% 30%; display: grid; place-items: center; overflow: hidden; }
+.hero-stage { perspective: 1500px; perspective-origin: 50% 30%; display: grid; place-items: center; overflow: hidden; background: #3a3526; }
+.hero-figure { border-radius: 18px; isolation: isolate; }
+@media (max-width: 720px) { .hero-figure { border-radius: 14px; } }
 .hero-plane {
-  --k: var(--q, 1);
+  --k: calc(1 - var(--z, 0));
   --a: var(--z, 0);
   position: relative;
   display: grid;
-  gap: calc(var(--a) * 8px);
-  width: min(92vw, 1240px, max(300px, calc((100svh - 420px) * 2.3)));
-  border-radius: calc(4px + var(--a) * 8px);
+  gap: calc(var(--a) * 5px);
   transform-origin: 50% 50%;
   transform: translateY(calc(var(--k) * 1%)) rotateX(calc(var(--k) * 54deg)) rotateZ(calc(var(--k) * -18deg)) scale(calc(1 - var(--k) * 0.17));
   will-change: transform;
 }
-.hero-figure {
-  border-radius: 18px;
-  background: #0d120d;
-  isolation: isolate;
-}
-
-.hero-ground {
-  position: absolute;
-  inset: -300% -200% -100%;
-  pointer-events: none;
-  background: url(/images/forest-ground.jpg) no-repeat;
-  opacity: calc(1 - clamp(0, (var(--a) - 0.1) / 0.5, 1));
-}
-
+/* the forest around the grid goes to black as the grid lays flat */
+.hero-dim { background: #000; opacity: clamp(0, calc(var(--z, 0) * 1.15), 1); }
 .hero-shade {
-  background: linear-gradient(to bottom, rgba(4, 8, 4, 0.55), rgba(4, 8, 4, 0) 42%),
-    radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.35) 100%);
+  background: linear-gradient(to bottom, rgba(4, 8, 4, 0.6), rgba(4, 8, 4, 0) 40%),
+    radial-gradient(ellipse at 50% 60%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.3) 100%);
   opacity: calc(1 - clamp(0, var(--z, 0) * 2, 1));
 }
+.hero-tile {
+  position: relative; aspect-ratio: 1; overflow: hidden;
+  --img: 1;
+}
+/* poster variant: the scene opens as posterised green pixels, grid and callouts included; as the zoom starts
+   each square's real imagery fades in over its posterised version */
+.hero-stage--poster .hero-tile { --img: clamp(0, calc((var(--p, 0) - 0.05 - var(--t) * 0.18) * 9), 1); }
+.hero-img { opacity: var(--img); }
 
-.hero-texture {
-  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: url(/images/forest-nadir.jpg) center / cover no-repeat;
-  opacity: calc(1 - clamp(0, (var(--a) - 0.3) / 0.55, 1));
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, calc(1 - var(--a)));
-}
-.hero-tile { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: calc(var(--a) * 6px); }
+.hero-tile > div { background-repeat: no-repeat; }
 .hero-tile::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, calc(0.6 * (1 - var(--a))));
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, calc(0.55 * (1 - var(--a))));
 }
-.hero-raw { opacity: clamp(0, calc((var(--a) * 1.5 - var(--t)) * 6), 1); }
-.hero-ndvi { opacity: clamp(0, calc((1 - var(--k) - var(--t)) * 7), 1); }
 .hero-pixel { opacity: calc(1 - clamp(0, var(--a) * 4, 1)); }
-.hero-cell { background: rgba(217, 56, 41, 0.12); box-shadow: inset 0 0 0 2.5px #e0442f; opacity: calc(1 - clamp(0, var(--a) * 4, 1)); }
-.hero-sat { box-shadow: inset 0 0 0 2.5px #fff; opacity: calc(1 - clamp(0, var(--a) * 4, 1)); }
-.hero-callouts { opacity: calc(1 - clamp(0, var(--z, 0) * 3.5, 1)); }
+.hero-pink { --s: calc(0.36 + var(--t) * 0.16); opacity: clamp(0, calc((var(--p, 0) - var(--s)) * 30), 1); }
+.hero-flash {
+  --s: calc(0.36 + var(--t) * 0.16);
+  pointer-events: none;
+  background: #ff5fd2;
+  mix-blend-mode: screen;
+  opacity: min(clamp(0, calc((var(--p, 0) - var(--s) + 0.01) * 40), 1), clamp(0, calc((var(--s) + 0.07 - var(--p, 0)) * 16), 1));
+}
+.hero-raw { opacity: clamp(0, calc((var(--p, 0) - 0.58 - var(--t) * 0.1) * 20), 1); }
+.hero-ndvi { opacity: clamp(0, calc((var(--p, 0) - 0.76 - var(--t) * 0.12) * 14), 1); }
+.hero-cell { background: rgba(217, 56, 41, 0.12); box-shadow: inset 0 0 0 2px #e0442f; opacity: calc((1 - clamp(0, var(--a) * 4, 1))); }
+.hero-sat { box-shadow: inset 0 0 0 2px #fff; opacity: calc((1 - clamp(0, var(--a) * 4, 1))); }
+.hero-callouts { opacity: calc((1 - clamp(0, var(--z, 0) * 3.5, 1))); }
 @media (max-width: 720px) {
-  .hero-plane { width: min(86vw, max(220px, calc((100svh - 480px) * 0.9))); gap: calc(var(--a) * 6px); }
+  .hero-plane { gap: calc(var(--a) * 3px); }
 }
 
 .canvas-host canvas { touch-action: pan-y; }
